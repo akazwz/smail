@@ -1,7 +1,6 @@
 import { query, revalidate } from "@solidjs/router";
 
 import { fetchEmailBody, fetchInbox, redeemRecovery } from "#/api.ts";
-import { loadBlogPost, loadMarkdownPage } from "#/content.ts";
 import type { Locale } from "#/i18n/config.ts";
 import type { Inbox } from "#contract";
 
@@ -34,12 +33,19 @@ export async function recoverAddress(token: string): Promise<boolean> {
 	return true;
 }
 
+// 内容页和博客的正文按需加载 content.ts：它带着全站每个 Markdown 文件的分块索引，
+// 静态引入会让每个页面（包括首页）都下载它。预渲染的页面里已经内嵌了正文数据，
+// 只有站内跳转到内容页时才需要它。
+const loadContent = () => import("#/content.ts");
+
 export const getMarkdownPage = query(
-	(locale: Locale, slug: string) => loadMarkdownPage(locale, slug),
+	async (locale: Locale, slug: string) =>
+		(await loadContent()).loadMarkdownPage(locale, slug),
 	"markdown-page",
 );
 
 export const getBlogPost = query(
-	(locale: Locale, slug: string) => loadBlogPost(locale, slug),
+	async (locale: Locale, slug: string) =>
+		(await loadContent()).loadBlogPost(locale, slug),
 	"blog-post",
 );
