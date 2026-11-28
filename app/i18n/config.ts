@@ -106,6 +106,34 @@ export function toIntlLocale(locale: Locale): string {
 	}
 }
 
+// Open Graph 要求“语言_地区”的写法（ja_JP），只写语言代码的值会被分享平台忽略。
+// 地区取这种语言最主要的使用地；和 toIntlLocale 一致的三种保持一致。
+const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
+	en: "en_US",
+	zh: "zh_CN",
+	es: "es_ES",
+	fr: "fr_FR",
+	de: "de_DE",
+	ja: "ja_JP",
+	ko: "ko_KR",
+	ru: "ru_RU",
+	pt: "pt_BR",
+	ar: "ar_AR",
+	id: "id_ID",
+	vi: "vi_VN",
+	hi: "hi_IN",
+	bn: "bn_IN",
+	ur: "ur_PK",
+	tr: "tr_TR",
+	th: "th_TH",
+	it: "it_IT",
+	pl: "pl_PL",
+};
+
+export function toOpenGraphLocale(locale: Locale): string {
+	return OPEN_GRAPH_LOCALES[locale];
+}
+
 export function isKnownLocale(value: string | undefined): value is Locale {
 	if (!value) {
 		return false;

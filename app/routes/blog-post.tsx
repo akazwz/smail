@@ -9,7 +9,13 @@ import { Aside, Columns, Page, Section } from "#/components/page.tsx";
 import { getBlogPost } from "#/data.ts";
 import { toLocalePath } from "#/i18n/config.ts";
 import { useDictionary } from "#/i18n/dictionary.ts";
-import { BASE_URL, SITE_NAME } from "#/seo.config.ts";
+import {
+	BASE_URL,
+	LOGO_URL,
+	OG_IMAGE_URL,
+	ORGANIZATION_ID,
+	SITE_NAME,
+} from "#/seo.config.ts";
 import { Icon } from "#/ui/Icon.tsx";
 import { LinkList } from "#/ui/LinkList.tsx";
 import { TextLink } from "#/ui/TextLink.tsx";
@@ -72,17 +78,19 @@ function BlogPost(props: { post: BlogPostMeta }) {
 				"@type": "WebPage",
 				"@id": articleUrl,
 			},
+			image: OG_IMAGE_URL,
+			// 作者和发布者都是这个网站，信息写在首页的 Organization 里，这里只引用。
 			author: {
 				"@type": "Organization",
+				"@id": ORGANIZATION_ID,
 				name: SITE_NAME,
+				url: `${BASE_URL}/`,
 			},
 			publisher: {
 				"@type": "Organization",
+				"@id": ORGANIZATION_ID,
 				name: SITE_NAME,
-				logo: {
-					"@type": "ImageObject",
-					url: `${BASE_URL}/favicon.ico`,
-				},
+				logo: { "@type": "ImageObject", url: LOGO_URL },
 			},
 			url: articleUrl,
 		};

@@ -7,12 +7,10 @@ import {
 	normalizePathname,
 	SUPPORTED_LOCALES,
 	stripLocalePrefix,
-	toIntlLocale,
+	toOpenGraphLocale,
 	toLocalePath,
 } from "#/i18n/config.ts";
-import { BASE_URL, SITE_NAME } from "#/seo.config.ts";
-
-const OG_IMAGE_URL = `${BASE_URL}/og.png`;
+import { BASE_URL, OG_IMAGE_URL, SITE_NAME } from "#/seo.config.ts";
 
 type PageHead = {
 	title: string;
@@ -80,7 +78,7 @@ function getSiteHead(rawPathname: string): HeadTag[] {
 		meta("property", "og:type", "website"),
 		meta("property", "og:site_name", SITE_NAME),
 		meta("property", "og:url", canonicalUrl),
-		meta("property", "og:locale", toIntlLocale(locale).replace("-", "_")),
+		meta("property", "og:locale", toOpenGraphLocale(locale)),
 		// 分享图是一张品牌图（public/og.png）：只有标志和站名，不带任何语言的文字，也不带邮箱地址。所有页面、所有语言共用。
 		meta("property", "og:image", OG_IMAGE_URL),
 		meta("property", "og:image:width", "1200"),
