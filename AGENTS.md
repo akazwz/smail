@@ -206,4 +206,5 @@ GitHub Actions（`.github/workflows/ci.yml`）在推送到 main 和提 PR 时跑
 - 禁止提交任何密钥、Token、私密凭证。
 - `worker/cloudflare.config.ts` 中的资源 ID/名称可公开，但不要提交可直接鉴权的敏感信息。
 - 仓库已经从 `wrangler.jsonc` 换成 `cloudflare.config.ts`。README 里原来的“一键部署”按钮已经撤下：按 Cloudflare 的文档，它读的是 Wrangler 的配置文件，并要求被部署的目录能独立构建，这个仓库两条都不满足。
+- 线上的规范地址靠 zone 上的跳转规则（`http_request_dynamic_redirect` 阶段，用 `cf rulesets entrypoint` 管理），不在仓库里：`www` 跳到根域名，页面地址末尾的 `/`、`.html` 和 `/index.html` 都用 301 去掉（静态资源服务自己做的是 307）。`www` 有一条走代理的占位 AAAA 记录（`100::`），只为让这条规则接得住请求。改之前先 `cf rulesets entrypoint get` 看现有规则：`update` 会整体替换这个阶段的所有规则。
 - 线上的自定义域和 Email Routing 规则是在控制台里手动配的，没有写进配置。`cf` 支持把它们写进配置（`domains`、`triggers.email`），但接管已有的手动规则需要一次人工确认，所以暂时没有采用。

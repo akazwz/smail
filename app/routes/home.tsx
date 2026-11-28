@@ -8,7 +8,13 @@ import { Mailbox } from "#/components/mailbox.tsx";
 import { Page, Row, Rows } from "#/components/page.tsx";
 import { type Locale, toLocalePath } from "#/i18n/config.ts";
 import { useDictionary } from "#/i18n/dictionary.ts";
-import { BASE_URL, SITE_NAME } from "#/seo.config.ts";
+import {
+	BASE_URL,
+	LOGO_URL,
+	ORGANIZATION_ID,
+	SITE_NAME,
+	SITE_SHORT_NAME,
+} from "#/seo.config.ts";
 import { Badge } from "#/ui/Badge.tsx";
 import { Button } from "#/ui/Button.tsx";
 import { Dialog } from "#/ui/Dialog.tsx";
@@ -98,15 +104,27 @@ function getHomeJsonLd(locale: Locale, description: string) {
 	return {
 		"@context": "https://schema.org",
 		"@graph": [
+			// 站点本身：Google 据此决定搜索结果里显示的站点名称。url 是整个站点的根地址，
+			// 各语言首页都一样。
 			{
 				"@type": "WebSite",
 				name: SITE_NAME,
-				url: localizedHomeUrl,
+				alternateName: SITE_SHORT_NAME,
+				url: `${BASE_URL}/`,
 				inLanguage: locale,
-				description,
-				potentialAction: {
-					"@type": "UseAction",
-					target: localizedHomeUrl,
+				publisher: { "@id": ORGANIZATION_ID },
+			},
+			// 发布者：搜索结果里的站点标志来自这里。博客文章引用它的 @id。
+			{
+				"@type": "Organization",
+				"@id": ORGANIZATION_ID,
+				name: SITE_NAME,
+				url: `${BASE_URL}/`,
+				logo: {
+					"@type": "ImageObject",
+					url: LOGO_URL,
+					width: 180,
+					height: 180,
 				},
 			},
 			{
