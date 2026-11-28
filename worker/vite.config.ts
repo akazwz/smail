@@ -9,6 +9,6 @@ export default defineConfig({
 	server: { port: 8791, strictPort: true },
 	plugins: [
 		// Worker 的配置来自 cloudflare.config.ts；构建产物按 cf CLI 的格式输出到 .cloudflare/output。
-		cloudflare({ experimental: { newConfig: { cfBuildOutput: true } } }),
+		cloudflare(),
 	],
 });

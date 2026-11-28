@@ -6,10 +6,11 @@ allowBuilds:
   workerd: true
   sharp: false
 minimumReleaseAgeExclude:
-  - "@solidjs/signals@2.0.0-rc.18"
-  - "@solidjs/web@2.0.0-rc.18"
-  - solid-js@2.0.0-rc.18
-  - "@solidjs/diagnostics@2.0.0-rc.18"
+  - "@cloudflare/build-output-utils@1.0.0-rc.5"
+  - "@cloudflare/config@1.0.0-rc.5"
+  - "@cloudflare/runtime-types@0.1.35"
+  - "@cloudflare/vite-plugin@2.0.0-rc.6"
+  - miniflare@5.20261127.0-beta
 peerDependencyRules:
   allowedVersions:
     # @stylexjs/unplugin 声明的 peer 依赖还是 unplugin ^2，实测换成 3 生成的样式完全相同。

@@ -42,7 +42,7 @@ cd worker
 pnpm exec cf auth login
 ```
 
-The project uses Cloudflare's new `cf` CLI (currently in beta). It is installed as a dependency. Run the `cf` commands below from the `worker/` directory.
+The project uses Cloudflare's new `cf` CLI (currently a release candidate). It is installed as a dependency. Run the `cf` commands below from the `worker/` directory.
 
 ### 2. Create the database and the bucket
 
@@ -155,7 +155,7 @@ pnpm --filter smail-worker run migrate:local
 pnpm run dev
 ```
 
-`migrate:local` creates the tables in the local database. The beta `cf` CLI may keep running after it prints its result; press Ctrl+C once you see the output.
+`migrate:local` creates the tables in the local database.
 
 `pnpm run dev` starts both projects: the frontend on `http://localhost:5173` and the Worker on `http://localhost:8791`. The frontend proxies `/api` (including the WebSocket) to the Worker, so you only open 5173.
 
@@ -182,7 +182,7 @@ From `worker/`:
 | `pnpm run migrate:local` | Apply them to the local development database |
 | `pnpm run messages` | List the 50 most recent contact-form messages from the remote database |
 
-The Worker is configured in `worker/cloudflare.config.ts` and deployed with Cloudflare's `cf` CLI (beta). `wrangler` commands cannot read this configuration.
+The Worker is configured in `worker/cloudflare.config.ts` and deployed with Cloudflare's `cf` CLI (release candidate). `wrangler` commands cannot read this configuration.
 
 ## Project layout
 

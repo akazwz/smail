@@ -42,7 +42,7 @@ cd worker
 pnpm exec cf auth login
 ```
 
-命令行用的是 Cloudflare 新的 `cf`（目前是 beta），已经作为依赖装好了。下面的 `cf` 命令都在 `worker/` 目录里执行。
+命令行用的是 Cloudflare 新的 `cf`（目前是候选版本），已经作为依赖装好了。下面的 `cf` 命令都在 `worker/` 目录里执行。
 
 ### 2. 创建数据库和存储桶
 
@@ -155,7 +155,7 @@ pnpm --filter smail-worker run migrate:local
 pnpm run dev
 ```
 
-`migrate:local` 在本地数据库里建表。beta 版的 `cf` 打印完结果后进程可能不退出，看到输出后按 Ctrl+C 即可。
+`migrate:local` 在本地数据库里建表。
 
 `pnpm run dev` 同时启动两个项目：前端在 `http://localhost:5173`，Worker 在 `http://localhost:8791`。前端把 `/api`（包括 WebSocket）代理给 Worker，所以只需要打开 5173。
 
@@ -182,7 +182,7 @@ pnpm run dev
 | `pnpm run migrate:local` | 对本地开发用的数据库执行 |
 | `pnpm run messages` | 列出线上数据库里最近 50 条留言 |
 
-Worker 的配置在 `worker/cloudflare.config.ts`，用 Cloudflare 的 `cf` 命令行（beta）部署。`wrangler` 的命令读不了这份配置。
+Worker 的配置在 `worker/cloudflare.config.ts`，用 Cloudflare 的 `cf` 命令行（候选版本）部署。`wrangler` 的命令读不了这份配置。
 
 ## 目录结构
 

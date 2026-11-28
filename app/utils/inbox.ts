@@ -1,5 +1,6 @@
-import { revalidate, useAction } from "@solidjs/router";
+import { revalidate } from "@solidjs/router";
 import {
+	action,
 	createEffect,
 	createMemo,
 	createOptimistic,
@@ -8,13 +9,10 @@ import {
 	onSettled,
 } from "solid-js";
 
-import {
-	deleteAddressAction,
-	generateAddressAction,
-	getInbox,
-} from "#/data.ts";
+import { deleteAddress, generateAddress } from "#/api.ts";
+import { adoptInbox, getInbox } from "#/data.ts";
 import { useLiveInbox } from "#/utils/live-inbox.ts";
-import { type Email, INBOX_MARKER_COOKIE } from "#contract";
+import { type Email, type Inbox, INBOX_MARKER_COOKIE } from "#contract";
 
 export type InboxState = {
 	// guest：没有地址；ready：取到了；failed：一次都没取到，不能当成“没有地址”。
@@ -25,6 +23,8 @@ export type InboxState = {
 	// 这一次刷新没成功，显示的还是上一次取到的内容。
 	stale?: boolean;
 };
+
+type Operation = "generate" | "delete";
 
 const GUEST: InboxState = {
 	status: "guest",
@@ -50,10 +50,8 @@ export function readInboxMarker(): string | null {
  */
 export function useInbox() {
 	const [refreshing, setRefreshing] = createSignal(false);
-	// 正在进行的操作。操作结束后自动回到 null。
-	const [pending, setPending] = createOptimistic<"generate" | "delete" | null>(
-		null,
-	);
+	// 正在进行的操作。只在下面的 action 里设置，action 结束（成功或失败）时自动回到 null。
+	const [pending, setPending] = createOptimistic<Operation | null>(null);
 
 	// 首页是预渲染的静态页，HTML 里永远是“没有地址”的样子。
 	// 浏览器接管后再决定要不要找 Worker 要收件箱：确定没有地址的访客一次都不用问。
@@ -106,22 +104,25 @@ export function useInbox() {
 		},
 	);
 
-	const generate = useAction(generateAddressAction);
-	const remove = useAction(deleteAddressAction);
-	generateAddressAction.onSubmit(() => setPending("generate"));
-	deleteAddressAction.onSubmit(() => setPending("delete"));
-	generateAddressAction.onSettled((submission) => {
-		if (submission.error) {
-			showFailure();
-		}
+	// 生成、更换、删除地址。接口直接带回最新的收件箱，放进缓存就行，不用再取一次。
+	const change = action(async function* (
+		operation: Operation,
+		request: () => Promise<Inbox>,
+	) {
+		setPending(operation);
+		const next = await request();
+		// 回到事务里再写：按钮复原和新的收件箱在同一帧出现。
+		yield;
+		adoptInbox(next);
 		// 第一次生成地址之前没取过收件箱，生成完要开始读。
 		setShouldLoad(true);
 	});
-	deleteAddressAction.onSettled((submission) => {
-		if (submission.error) {
+	const run = (operation: Operation, request: () => Promise<Inbox>) =>
+		void change(operation, request).catch(() => {
 			showFailure();
-		}
-	});
+			// 没成功也去问一次：会话里到底有没有地址，以 Worker 为准。
+			setShouldLoad(true);
+		});
 
 	// 每取完一次（不管成没成功）收件箱都是一个新对象：刷新到此结束。
 	createEffect(
@@ -153,12 +154,11 @@ export function useInbox() {
 		/** 刚才的操作或刷新没成功。 */
 		failed,
 		refresh,
-		// 失败由上面的 onSettled 提示给用户，这里只是不让它变成“未处理的错误”。
-		/** 没有地址时生成一个。 */
-		generate: () => void generate(false).catch(() => {}),
+		/** 没有地址时生成一个。会话里其实已经有地址的话，拿回来的还是那个。 */
+		generate: () => run("generate", () => generateAddress(false)),
 		/** 换成一个新地址，原来的作废。调用前要先让用户确认。 */
-		replace: () => void generate(true).catch(() => {}),
-		remove: () => void remove().catch(() => {}),
+		replace: () => run("generate", () => generateAddress(true)),
+		remove: () => run("delete", deleteAddress),
 	};
 }
 
