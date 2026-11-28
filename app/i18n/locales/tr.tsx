@@ -229,30 +229,29 @@ export const dictionary: Dictionary = {
 					"Kabul edilebilir kullanım, sorumluluk reddi ve hizmet sınırlamaları dahil olmak üzere smail.pw kullanım koşullarını inceleyin.",
 			},
 			"temporary-email-no-registration": {
-				title: "Üyelik Gerektirmeyen Geçici Mail (Kayıtsız) | smail.pw",
+				title: "Üyelik Gerektirmeyen Ücretsiz Geçici Mail | smail.pw",
 				description:
-					"Şifre veya kişisel bilgi vermeden, üye olmadan geçici mail kullanın. Anında geçici bir gelen kutusu oluşturun ve saniyeler içinde e-posta alın.",
+					"Üyelik, şifre ve reklam olmadan ücretsiz geçici mail edinin. smail.pw'de tek dokunuşla gelen kutusu oluşturun, e-postalar tarayıcınıza anında düşsün.",
 			},
 			"disposable-email-for-verification": {
-				title: "Doğrulama ve OTP için Tek Kullanımlık Geçici Mail | smail.pw",
+				title: "Doğrulama ve OTP için Ücretsiz Geçici Mail | smail.pw",
 				description:
-					"OTP ve doğrulama e-postalarını tek kullanımlık bir gelen kutusunda alın; kişisel e-posta adresiniz gizli kalsın, spam'den uzak dursun.",
+					"Tek kullanımlık ücretsiz gelen kutusunda OTP kodları ve onay bağlantıları alın. Mesajlar yenilemeden canlı gelir; kod gelmezse çözüm adımları da burada.",
 			},
 			"temporary-email-for-registration": {
-				title: "Kayıt için Geçici Mail (Kayıt Olurken Kullanın) | smail.pw",
+				title: "Kayıt ve Ücretsiz Denemeler için Geçici Mail | smail.pw",
 				description:
-					"Kayıt işlemlerinde, deneme üyeliklerinde ve tek seferlik hesap açılışlarında uzun süreli e-posta adresinizi vermeden geçici e-posta kullanın.",
+					"Gerçek adresinizi vermeden sitelere, ücretsiz denemelere ve forumlara kaydolun. smail.pw'de ücretsiz geçici kutu açın, reklam spam'ini dışarıda tutun.",
 			},
 			"online-temporary-email": {
-				title: "Online Geçici Mail Kutusu (Anında Geçici E-posta) | smail.pw",
+				title: "Online Geçici Mail - Tarayıcıda Canlı Kutu | smail.pw",
 				description:
-					"Doğrulama bağlantıları, OTP iletileri ve tek seferlik e-posta alımı için anında online geçici e-posta kutusu edinin.",
+					"Telefon veya bilgisayar tarayıcısında ücretsiz online geçici mail açın. Kurulum yok — doğrulama kodları ve yeni e-postalar saniyeler içinde canlı gelir.",
 			},
 			"can-temporary-email-send": {
-				title:
-					"Geçici Mail ile E-posta Gönderilir mi? (Yalnızca Alım) | smail.pw",
+				title: "Geçici Mail Gönderir mi? Hayır ve Alternatifler | smail.pw",
 				description:
-					"Geçici e-postayla ileti gönderilip gönderilemeyeceğini, birçok geçici kutunun neden yalnızca alım yaptığını ve ne zaman kalıcı bir e-posta gerektiğini öğrenin.",
+					"smail.pw dahil çoğu geçici mail yalnızca alım yapar; gönderme veya yanıt yoktur. Nedenini, yanıt isteyen doğrulamalarda çözümü ve alternatifleri görün.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw ve smailpro / smail pro | Marka Açıklaması",

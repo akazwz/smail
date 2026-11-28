@@ -230,29 +230,29 @@ export const dictionary: Dictionary = {
 					"Confira os termos de uso do smail.pw: uso aceitável, isenções de responsabilidade e limitações do serviço.",
 			},
 			"temporary-email-no-registration": {
-				title: "Email temporário sem cadastro | smail.pw",
+				title: "Email temporário sem cadastro - Temp mail grátis | smail.pw",
 				description:
-					"Use um email temporário sem cadastro, sem senha e sem dados pessoais. Gere uma caixa de entrada temporária na hora e receba emails em segundos.",
+					"Use um email temporário grátis sem cadastro, senha ou anúncios. Gere uma caixa de entrada em um clique no smail.pw e receba mensagens em tempo real.",
 			},
 			"disposable-email-for-verification": {
-				title: "Email descartável para verificação e OTP | smail.pw",
+				title: "Email descartável grátis para verificação e OTP | smail.pw",
 				description:
-					"Receba códigos OTP e emails de verificação em uma caixa de entrada descartável e mantenha seu email pessoal privado e sem spam.",
+					"Receba códigos OTP e links de confirmação em uma caixa descartável grátis. As mensagens chegam ao vivo sem recarregar, com dicas se o código atrasar.",
 			},
 			"temporary-email-for-registration": {
-				title: "Email temporário para cadastro | smail.pw",
+				title: "Email temporário para cadastros e testes grátis | smail.pw",
 				description:
-					"Use um email temporário para cadastros, testes gratuitos e inscrições pontuais sem expor seu email de uso permanente.",
+					"Faça cadastros em sites, testes grátis e fóruns sem expor seu email real. Crie uma caixa temporária grátis no smail.pw e deixe o spam de fora.",
 			},
 			"online-temporary-email": {
-				title: "Email temporário online imediato | smail.pw",
+				title: "Email temporário online - Caixa no navegador | smail.pw",
 				description:
-					"Tenha na hora uma caixa de email temporário online para links de verificação, códigos OTP e recebimento pontual de emails.",
+					"Abra um email temporário online grátis no navegador do celular ou PC. Sem instalar nada: códigos de verificação e emails chegam ao vivo em segundos.",
 			},
 			"can-temporary-email-send": {
-				title: "Email temporário pode enviar mensagens? | smail.pw",
+				title: "Email temporário pode enviar? Não e alternativas | smail.pw",
 				description:
-					"Entenda se um email temporário pode enviar mensagens, por que muitos são só para recebimento e quando usar um email permanente.",
+					"A maioria dos emails temporários, incluindo o smail.pw, só recebe e não envia nem responde. Entenda o porquê, o que fazer e qual alternativa usar.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro / smail pro | Esclarecimento de marca",

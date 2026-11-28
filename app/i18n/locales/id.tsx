@@ -229,29 +229,29 @@ export const dictionary: Dictionary = {
 					"Baca ketentuan penggunaan smail.pw, termasuk penggunaan yang diperbolehkan, penafian, dan batasan layanan.",
 			},
 			"temporary-email-no-registration": {
-				title: "Email Sementara Tanpa Daftar (Temp Mail Instan) | smail.pw",
+				title: "Email Sementara Tanpa Daftar - Temp Mail Gratis | smail.pw",
 				description:
-					"Pakai temp mail tanpa daftar, tanpa kata sandi, dan tanpa data pribadi. Buat kotak masuk sementara secara instan dan terima email dalam hitungan detik.",
+					"Dapatkan email sementara gratis tanpa daftar, tanpa sandi, dan tanpa iklan. Buat kotak masuk dalam satu ketukan di smail.pw dan terima email langsung.",
 			},
 			"disposable-email-for-verification": {
-				title: "Email Sekali Pakai untuk Verifikasi & Kode OTP | smail.pw",
+				title: "Email Sekali Pakai Gratis untuk Verifikasi & OTP | smail.pw",
 				description:
-					"Terima kode OTP dan email verifikasi di kotak masuk sekali pakai, sementara email pribadi Anda tetap privat dan bebas spam.",
+					"Terima kode OTP dan tautan konfirmasi di kotak masuk sekali pakai gratis. Pesan masuk otomatis tanpa refresh, plus solusi jika kode belum tiba.",
 			},
 			"temporary-email-for-registration": {
-				title: "Email Sementara untuk Daftar Akun (Temp Mail) | smail.pw",
+				title: "Email Sementara untuk Daftar & Uji Coba Gratis | smail.pw",
 				description:
-					"Gunakan email sementara untuk pendaftaran, akun uji coba, dan onboarding sekali pakai tanpa membagikan email jangka panjang Anda.",
+					"Daftar ke situs, uji coba gratis, dan forum tanpa membagikan email asli Anda. Buat kotak masuk gratis di smail.pw agar spam promosi tetap di luar.",
 			},
 			"online-temporary-email": {
-				title: "Email Sementara Online (Temp Mail Instan) | smail.pw",
+				title: "Email Sementara Online - Kotak Masuk Browser | smail.pw",
 				description:
-					"Dapatkan kotak masuk email sementara online secara instan untuk tautan verifikasi, pesan OTP, dan penerimaan email sekali pakai.",
+					"Buka email sementara online gratis langsung di browser HP atau PC. Tanpa instal aplikasi — kode verifikasi dan email baru muncul otomatis dalam detik.",
 			},
 			"can-temporary-email-send": {
-				title: "Bisakah Email Sementara Mengirim Pesan? | smail.pw",
+				title: "Bisakah Email Sementara Mengirim? Tidak & Solusi | smail.pw",
 				description:
-					"Pahami apakah email sementara bisa mengirim pesan, mengapa banyak temp mail hanya bisa menerima, dan kapan sebaiknya memakai email permanen.",
+					"Sebagian besar email sementara, termasuk smail.pw, hanya menerima dan tidak bisa mengirim atau membalas. Ketahui alasannya serta alternatif yang tepat.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro / smail pro | Klarifikasi Merek",

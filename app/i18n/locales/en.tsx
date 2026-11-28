@@ -228,31 +228,29 @@ export const dictionary: Dictionary = {
 					"Review the terms for using smail.pw, including acceptable use, disclaimers, and service limitations.",
 			},
 			"temporary-email-no-registration": {
-				title:
-					"Temporary Email No Registration (No Signup Temp Mail) | smail.pw",
+				title: "Temporary Email No Registration - Free Temp Mail | smail.pw",
 				description:
-					"Use no registration temp mail with no password or personal details. Generate a temporary inbox instantly and receive email in seconds.",
+					"Get a free temporary email with no registration, password, or ads. Generate an inbox in one tap on smail.pw and receive emails live in your browser.",
 			},
 			"disposable-email-for-verification": {
-				title: "Disposable Email for Verification & OTP | smail.pw",
+				title: "Free Disposable Email for Verification & OTP | smail.pw",
 				description:
-					"Receive OTP and verification emails in a disposable email inbox while keeping your personal mailbox private and spam-free.",
+					"Get one-time OTP codes and confirmation links in a free disposable inbox. Messages arrive live with no refresh needed, plus fixes if a code is missing.",
 			},
 			"temporary-email-for-registration": {
-				title: "Temporary Email for Registration (Signup Temp Mail) | smail.pw",
+				title: "Temporary Email for Registration & Free Trials | smail.pw",
 				description:
-					"Use temporary email for registration flows, trial sign-ups, and one-off onboarding without exposing your long-term mailbox.",
+					"Sign up for websites, free trials, and forums without giving your real address. Create a free temp inbox on smail.pw and keep marketing spam out.",
 			},
 			"online-temporary-email": {
-				title: "Online Temporary Email Inbox (Instant Temp Mail) | smail.pw",
+				title: "Online Temporary Email - Live Browser Inbox | smail.pw",
 				description:
-					"Get an online temporary email inbox instantly for verification links, OTP messages, and one-off email reception.",
+					"Open a free online temporary email in your browser on phone or desktop. Nothing to install - new verification codes and emails appear live in seconds.",
 			},
 			"can-temporary-email-send": {
-				title:
-					"Can Temporary Email Send Messages? (Receive-Only Explained) | smail.pw",
+				title: "Can Temporary Email Send? No, Why & Alternatives | smail.pw",
 				description:
-					"Understand whether temporary email can send messages, why many temp inboxes are receive-only, and when to use a permanent mailbox instead.",
+					"Most temporary emails, including smail.pw, are receive-only and cannot send or reply. Learn why, how to handle reply checks, and what to use instead.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro / smail pro | Brand Clarification",
