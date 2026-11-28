@@ -10,7 +10,7 @@
 		"cf-typegen": "cf workers types",
 		"typecheck": "pnpm run cf-typegen && tsc -p tsconfig.json",
 		"migrate": "node d1.mjs migrate",
-		"migrate:local": "node d1.mjs migrate --local --persist-to .wrangler/state",
+		"migrate:local": "node d1.mjs migrate --local",
 		"messages": "node d1.mjs messages",
 		"recover": "node d1.mjs recover",
 		"revoke": "node d1.mjs revoke",
