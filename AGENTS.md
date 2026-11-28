@@ -21,7 +21,7 @@
 - `app/routes/`：页面组件（首页、Markdown 页、博客、联系页、地址恢复页、404、布局）。
 - `app/components/`：业务组件（页面骨架、首页的邮箱窗口 `mailbox.tsx`、邮件列表、邮件正文、联系页的留言表单 `message-form.tsx`、Markdown 渲染、指南链接）。
 - `app/ui/`：组件库。`tokens.stylex.ts` 是设计变量，其余是通用的基础组件。
-- `app/data.ts`：`query` / `action`，页面读写数据的唯一入口。
+- `app/data.ts`：页面读数据的 `query`，以及把接口带回来的收件箱放进缓存的 `adoptInbox`。
 - `app/api.ts`：调用 Worker 接口的几个函数（取收件箱、生成/删除地址、取邮件正文、提交留言），只在浏览器里调用。
 - `app/utils/inbox.ts`：`useInbox()`，首页收件箱的全部状态和操作（要不要去取、取到了什么、推送状态、生成/更换/删除/刷新）。界面组件只负责显示：`app/components/mailbox.tsx` 接收它返回的对象。
 - `app/feeds.ts`：robots / sitemap / RSS 的内容，以及全站页面清单 `listPagePaths`。只在构建时（和本地开发时）运行。
@@ -99,23 +99,23 @@ TypeScript 配置：根目录的 `tsconfig.json` 只是入口，引用 `tsconfig
 - `pnpm run cf-typegen`：按 `cloudflare.config.ts` 重新生成 `.cloudflare/types/index.d.ts`（`Env`、`ctx.exports` 的类型都来自它，不进 git）。
 - `pnpm run messages`：列出最近 50 条留言（线上的库；`cf d1 query` 没有本地版）。
 - `pnpm run recover <地址> [--days N] [--send-to <邮箱>] [--dry-run]` / `pnpm run revoke <链接 ID 或地址>`：签发 / 作废地址恢复链接（线上的库）。签发前会列出这个地址收过几封信，确认后才写入。不带 `--send-to` 时链接只打印这一次；带了就显示整封信、确认后签发并发出，链接不在终端出现，发送失败时这条链接立即作废。`--dry-run` 只预览信件并让 `cf` 校验发信参数，不写库、不发信。
-- `pnpm run migrate` / `pnpm run migrate:local`：对远端 / 本地的 D1 执行迁移。beta 版的 `cf` 跑完本地命令后进程可能不退出，看到输出后按 Ctrl+C 即可。
+- `pnpm run migrate` / `pnpm run migrate:local`：对远端 / 本地的 D1 执行迁移。本地的库在 `worker/.cloudflare/state`，和 `pnpm run dev` 用的是同一份。
 
-Worker 的配置在 `worker/cloudflare.config.ts`（Cloudflare 新的带类型配置，配套 `cf` 命令行，目前是 beta）。仓库里没有 `wrangler.jsonc`，`wrangler` 的命令读不到这份配置，统一用 `cf`。新配置里没有“静态目录”这个字段：静态文件就是 Worker 这个 Vite 项目的 `publicDir`。
+Worker 的配置在 `worker/cloudflare.config.ts`（Cloudflare 新的带类型配置，配套 `cf` 命令行，目前是候选版本。Vite 插件要用 `@cloudflare/vite-plugin` 2.x：1.x 不支持这份配置，构建出来是旧的 Wrangler 格式，`cf deploy --prebuilt` 用不了）。仓库里没有 `wrangler.jsonc`，`wrangler` 的命令读不到这份配置，统一用 `cf`。新配置里没有“静态目录”这个字段：静态文件就是 Worker 这个 Vite 项目的 `publicDir`。
 
 本地开发的 Worker 端口用 8791，不要用 wrangler 默认的 8787，容易和别的项目撞。
 
 ## Solid 2 与 StyleX（动手前必读）
-Solid 2 还是候选版本，它不是 React，也不是 Solid 1.x。写前端代码之前先读随包发布的文档，它们和安装的版本严格对应：
+Solid 2 刚出正式版，它不是 React，也不是 Solid 1.x。写前端代码之前先读随包发布的文档，它们和安装的版本严格对应：
 - `node_modules/solid-js/CHEATSHEET.md`（末尾有“和 1.x 的区别”）
 - `node_modules/@solidjs/router/README.md`
 - `node_modules/@solidjs/vite-plugin/README.md`
 
-Solid 系列包固定在精确版本上，升级前先看 `npm view <包名> dist-tags`：`@solidjs/vite-plugin` 的最新版在 `latest` 标签下，`next` 是旧的。
+Solid 系列包固定在精确版本上，升级前先看 `npm view <包名> dist-tags`：正式版在 `latest` 标签下，`next` 指向的是更早的预发布版，不要用。`@cloudflare/vite-plugin` 正相反：配 `cf` 用的 2.x 目前只在 `rc` 标签下，`latest` 是不支持新配置的 1.x。
 
-- **不要开 `start.renderMode: "async"`。** 这个模式下并发渲染会互相串内容（预渲染时一个页面的内容写进另一个页面的文件）。rc.13 上实测过；升到 rc.18 + `prerender-crawler` 0.3.0 后再测，正文不串了，但仍有几个页面的 `<head>`（标题、canonical、hreflang）变成别的页面的或者丢掉。官方仓库 solidjs/prerender-crawler#10 记录的是同一个问题，已经按“已修复”关闭，在这里没修好。默认的流式模式没有这个问题。
+- `start.renderMode` 用默认的流式。候选版本上 `"async"` 会让并发预渲染的页面互相串内容和 `<head>`；2.0.4 + `prerender-crawler` 0.3.0 上连续构建三次，每个页面的正文、标题、canonical、hreflang 和内嵌数据都和流式一致，这个问题已经没有了。但对纯静态预渲染它没有好处，不必换。要换的话，按同样的办法逐页比对后再换。
 - **不要给路由开 `links: pendingLinks`。** 它会给正在跳转的链接加 `data-pending` 属性，而 `global.css` 用 `[data-pending]` 隐藏首页的占位块，链接会跟着消失。真要开，先把占位块的属性改名。
-- `useAction`（`app/utils/inbox.ts`）在 router next.42 里已标为弃用，下个大版本前还能用，但没有直接的替代：不经过它直接调用 action 会报错（action 要从 `this` 读路由）。到时要改成 solid-js 自己的 `action`，提交中和失败的状态自己管。
+- 页面里的写操作（生成、更换、删除地址，`app/utils/inbox.ts`）用 solid-js 自己的 `action`，不用路由的 `formAction` / `useAction`：后两者是给 `<form>` 用的，`useAction` 已经弃用，下个大版本删除。进行中的状态是 action 里的一次 `createOptimistic` 写入，action 结束（成功或失败）时自动复原；失败在调用处 `catch`。`await` 之后要先 `yield` 一下再写信号，写入才算在这次 action 里（见 `action` 的类型注释）。
 - 样式用 `{...stylex.attrs(styles.name)}`，不是 `stylex.props`；Solid 2 没有 `className`。
 - 设计变量在 `app/ui/tokens.stylex.ts`，组件里不写死颜色、间距、圆角。
 - 字体全站统一：只有 `font.body` 这一套系统字体，不给个别元素（邮箱地址、代码、数字）另配等宽或其他字体。字体栈里不点名中日韩字体，靠页面的 `lang` 让浏览器挑对应语言的字体。
