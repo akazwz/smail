@@ -7,8 +7,9 @@ import { base } from "#/ui/base.ts";
 import { Button } from "#/ui/Button.tsx";
 import { Card } from "#/ui/Card.tsx";
 import { Icon } from "#/ui/Icon.tsx";
+import { StatusMessage } from "#/ui/StatusMessage.tsx";
 import { TextField } from "#/ui/TextField.tsx";
-import { color, space, text } from "#/ui/tokens.stylex.ts";
+import { space, text } from "#/ui/tokens.stylex.ts";
 import { useLocale } from "#/utils/locale.ts";
 import { CONTACT_MAX_LENGTH, MESSAGE_MAX_LENGTH } from "#contract";
 
@@ -21,8 +22,6 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: space.md,
 	},
-	status: { margin: 0, color: color.muted, fontSize: text.sm, lineHeight: 1.5 },
-	sent: { color: color.live },
 });
 
 type Status = "idle" | "sending" | "sent" | "too_many" | "failed";
@@ -52,7 +51,15 @@ export function MessageForm() {
 
 	const submit = async (event: SubmitEvent) => {
 		event.preventDefault();
-		if (status() === "sending" || message().trim() === "") {
+		if (status() === "sending") {
+			return;
+		}
+		// 只有空格也算没填。清掉之后交给浏览器：它会把焦点放回留言框，并说明这一项必填。
+		if (message().trim() === "") {
+			const form = event.currentTarget as HTMLFormElement;
+			form.querySelector("textarea")!.value = "";
+			setMessage("");
+			form.reportValidity();
 			return;
 		}
 		setStatus("sending");
@@ -109,10 +116,8 @@ export function MessageForm() {
 					</label>
 				</div>
 				<div {...stylex.attrs(styles.footer)}>
-					<Button
-						type="submit"
-						disabled={status() === "sending" || message().trim() === ""}
-					>
+					{/* 留言没填也能点：点了由浏览器说明哪一项必填。禁用的按钮键盘够不着，也不说为什么。 */}
+					<Button type="submit" busy={status() === "sending"}>
 						<Show
 							when={status() === "sent"}
 							fallback={<Icon name="mail" size={16} />}
@@ -121,12 +126,9 @@ export function MessageForm() {
 						</Show>
 						{status() === "sending" ? copy.sending : copy.send}
 					</Button>
-					<p
-						role="status"
-						{...stylex.attrs(styles.status, status() === "sent" && styles.sent)}
-					>
+					<StatusMessage tone={status() === "sent" ? "success" : "muted"}>
 						{feedback()}
-					</p>
+					</StatusMessage>
 				</div>
 			</form>
 		</Card>

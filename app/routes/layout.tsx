@@ -62,7 +62,27 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: space.xl,
 	},
+	// 跳过页眉的链接：平时藏在视口上方，按 Tab 聚焦到它时才滑下来。
+	skip: {
+		position: "absolute",
+		insetBlockStart: space.lg,
+		insetInlineStart: space.lg,
+		zIndex: 1,
+		paddingBlock: space.sm,
+		paddingInline: space.lg,
+		borderRadius: radius.full,
+		backgroundColor: color.text,
+		color: color.bg,
+		fontWeight: 600,
+		textDecoration: "none",
+		transform: { default: "translateY(-200%)", ":focus": "none" },
+	},
 	main: { display: "flex", flexDirection: "column", flexGrow: 1 },
+	// 导航和页脚的链接字小、行矮：上下各多出一点可点的范围，排版位置不变。
+	hit: {
+		paddingBlock: space.xs,
+		marginBlock: `calc(-1 * ${space.xs})`,
+	},
 	footer: {
 		width: "100%",
 		maxWidth: frame.width,
@@ -88,7 +108,7 @@ const styles = stylex.create({
 		display: "flex",
 		flexWrap: "wrap",
 		columnGap: space.lg,
-		rowGap: space.xs,
+		rowGap: space.sm,
 	},
 });
 
@@ -128,8 +148,33 @@ export default function Layout(props: ParentProps) {
 		},
 	);
 
+	// 站内跳转之后，把焦点放到新页面的标题上：读屏器会读出来到了哪一页，
+	// 键盘用户也从新页面的开头往下走，而不是停在上一页点过的那个链接上。
+	// 第一次打开页面时不动，焦点留给浏览器。路径变的时候新页面已经渲染好了，可以直接找它的标题。
+	createEffect(
+		() => location.pathname,
+		() => {
+			const title = document.querySelector<HTMLElement>("main h1");
+			if (!title) return;
+			title.tabIndex = -1;
+			title.focus({ preventScroll: true });
+		},
+		{ defer: true },
+	);
+
 	return (
 		<div {...stylex.attrs(styles.root)}>
+			<a
+				href="#main"
+				onClick={(event) => {
+					// 不改地址栏，只把焦点移过去。
+					event.preventDefault();
+					document.getElementById("main")?.focus();
+				}}
+				{...stylex.attrs(styles.skip, base.focusRing)}
+			>
+				{copy.skipToContent}
+			</a>
 			<header {...stylex.attrs(styles.bar)}>
 				<a
 					href={localizeLink("/")}
@@ -137,12 +182,13 @@ export default function Layout(props: ParentProps) {
 				>
 					<Brand name={SITE_NAME} />
 				</a>
-				<nav aria-label={copy.siteSubtitle} {...stylex.attrs(styles.nav)}>
+				<nav aria-label={copy.mainNav} {...stylex.attrs(styles.nav)}>
 					<For each={navItems} keyed={(item) => item.path}>
 						{(item) => (
 							<TextLink
 								href={localizeLink(item().path)}
 								active={isActive(item().path)}
+								xstyle={styles.hit}
 							>
 								{item().label}
 							</TextLink>
@@ -164,22 +210,35 @@ export default function Layout(props: ParentProps) {
 				/>
 			</header>
 
-			<main {...stylex.attrs(styles.main)}>{props.children}</main>
+			<main id="main" tabindex="-1" {...stylex.attrs(styles.main)}>
+				{props.children}
+			</main>
 
 			<footer {...stylex.attrs(styles.footer)}>
 				<div {...stylex.attrs(styles.footerInner)}>
 					<p {...stylex.attrs(styles.copyright)}>
 						© {new Date().getUTCFullYear()} {SITE_NAME} · {copy.copyright}
 					</p>
-					<nav {...stylex.attrs(styles.footerLinks)}>
+					<nav
+						aria-label={copy.footerNav}
+						{...stylex.attrs(styles.footerLinks)}
+					>
 						<For each={footerItems} keyed={(item) => item.path}>
 							{(item) => (
-								<TextLink tone="subtle" href={localizeLink(item().path)}>
+								<TextLink
+									tone="subtle"
+									href={localizeLink(item().path)}
+									xstyle={styles.hit}
+								>
 									{item().label}
 								</TextLink>
 							)}
 						</For>
-						<TextLink tone="subtle" href="https://smails.dev">
+						<TextLink
+							tone="subtle"
+							href="https://smails.dev"
+							xstyle={styles.hit}
+						>
 							{copy.agents}
 						</TextLink>
 					</nav>

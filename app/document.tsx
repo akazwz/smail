@@ -1,9 +1,16 @@
 import { getRequestEvent, HydrationScript, isServer } from "@solidjs/web";
+import * as stylex from "@stylexjs/stylex";
 import type { ParentProps } from "solid-js";
 import { Show } from "solid-js";
 
 import { getLocaleDirection, getLocaleFromPathname } from "#/i18n/config.ts";
+import { color } from "#/ui/tokens.stylex.ts";
 import { INBOX_MARKER_COOKIE } from "#contract";
+
+const styles = stylex.create({
+	// 页面滚过头（手机上的回弹）时露出来的底色，和页面一致。
+	body: { backgroundColor: color.bg },
+});
 
 // 首帧之前运行：页面是给所有人的同一份静态文件，已有地址的访客靠它提前换成“加载中”的样子。
 const BEFORE_PAINT = `(function(){if(/(?:^|; )${INBOX_MARKER_COOKIE}=1(?:;|$)/.test(document.cookie))document.documentElement.dataset.inbox="1"})()`;
@@ -32,7 +39,7 @@ export default function Document(props: ParentProps) {
 				<script innerHTML={BEFORE_PAINT} />
 				<HydrationScript />
 			</head>
-			<body>{props.children}</body>
+			<body {...stylex.attrs(styles.body)}>{props.children}</body>
 		</html>
 	);
 }

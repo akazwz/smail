@@ -34,8 +34,13 @@ const styles = stylex.create({
 		animationDuration: "2s",
 		animationIterationCount: "infinite",
 	},
-	// 停下了：灰色，不动。
-	off: { backgroundColor: color.subtle, opacity: 0.6 },
+	// 停下了：空心的灰圈，不动。形状和“正在工作”的实心点不同，不只靠颜色区分。
+	off: {
+		borderWidth: "1.5px",
+		borderStyle: "solid",
+		borderColor: color.subtle,
+		backgroundColor: "transparent",
+	},
 });
 
 // 一个状态点。默认表示“新的”；`tone="live"` 表示此刻正在工作，`tone="off"` 表示停下了。

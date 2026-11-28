@@ -8,7 +8,8 @@ import { toLocalePath } from "#/i18n/config.ts";
 import { useDictionary } from "#/i18n/dictionary.ts";
 import { Button, ButtonLink } from "#/ui/Button.tsx";
 import { ConfirmDialog } from "#/ui/ConfirmDialog.tsx";
-import { color, space, text } from "#/ui/tokens.stylex.ts";
+import { StatusMessage } from "#/ui/StatusMessage.tsx";
+import { space } from "#/ui/tokens.stylex.ts";
 import { usePageHead } from "#/utils/head.ts";
 import { readInboxMarker } from "#/utils/inbox.ts";
 import { useLocale } from "#/utils/locale.ts";
@@ -21,13 +22,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: space.md,
 	},
-	status: {
-		margin: 0,
-		maxWidth: "36rem",
-		color: color.muted,
-		fontSize: text.sm,
-		lineHeight: 1.5,
-	},
+	status: { maxWidth: "36rem" },
 });
 
 type Status = "waiting" | "ready" | "working" | "invalid" | "failed";
@@ -123,16 +118,15 @@ export default function RecoverPage() {
 						}
 					>
 						<Button
-							disabled={status() !== "ready" && status() !== "failed"}
+							disabled={status() === "waiting"}
+							busy={status() === "working"}
 							onClick={start}
 						>
 							{status() === "working" ? copy.working : copy.action}
 						</Button>
 					</Show>
 				</div>
-				<p role="status" {...stylex.attrs(styles.status)}>
-					{feedback()}
-				</p>
+				<StatusMessage xstyle={styles.status}>{feedback()}</StatusMessage>
 			</PageIntro>
 			<ConfirmDialog
 				open={confirming()}

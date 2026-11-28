@@ -35,6 +35,8 @@ const GUEST: InboxState = {
 
 // 出错提示在界面上停留多久。
 const NOTICE_MS = 5000;
+// 同一句提示要重新播报时，中间空出的时间。
+const REANNOUNCE_MS = 150;
 
 // 浏览器里记着“这个访客有没有地址”的那个 cookie：1 有，0 没有，没有这个 cookie 就是还不知道。
 export function readInboxMarker(): string | null {
@@ -82,8 +84,14 @@ export function useInbox() {
 	const [failed, setFailed] = createSignal(false);
 	let noticeTimer: ReturnType<typeof setTimeout> | undefined;
 	const showFailure = () => {
-		setFailed(true);
 		clearTimeout(noticeTimer);
+		if (failed()) {
+			// 提示还没消失又失败了一次：先收起来再放出来，读屏器才会再读一遍。
+			setFailed(false);
+			noticeTimer = setTimeout(showFailure, REANNOUNCE_MS);
+			return;
+		}
+		setFailed(true);
 		noticeTimer = setTimeout(() => setFailed(false), NOTICE_MS);
 	};
 	onCleanup(() => clearTimeout(noticeTimer));
@@ -117,19 +125,28 @@ export function useInbox() {
 		// 第一次生成地址之前没取过收件箱，生成完要开始读。
 		setShouldLoad(true);
 	});
-	const run = (operation: Operation, request: () => Promise<Inbox>) =>
-		void change(operation, request).catch(() => {
-			showFailure();
-			// 没成功也去问一次：会话里到底有没有地址，以 Worker 为准。
-			setShouldLoad(true);
-		});
+	// 返回成功与否：界面要据此决定把键盘焦点放到哪里。失败已经在这里提示过了。
+	const run = (
+		operation: Operation,
+		request: () => Promise<Inbox>,
+	): Promise<boolean> =>
+		change(operation, request).then(
+			() => true,
+			() => {
+				showFailure();
+				// 没成功也去问一次：会话里到底有没有地址，以 Worker 为准。
+				setShouldLoad(true);
+				return false;
+			},
+		);
 
 	// 每取完一次（不管成没成功）收件箱都是一个新对象：刷新到此结束。
 	createEffect(
 		() => inbox(),
 		(current) => {
 			// 只有用户自己点的刷新才提示；推送触发的后台刷新失败了不打扰，下一次再取就是了。
-			if (current.stale && refreshing()) {
+			// 一次都没取到时（failed）重试又失败，也要说一声：界面看起来没有任何变化。
+			if ((current.stale || current.status === "failed") && refreshing()) {
 				showFailure();
 			}
 			setRefreshing(false);

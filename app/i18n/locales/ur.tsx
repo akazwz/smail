@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"سائن اپ اور ایک بار کی تصدیق کے لیے ایک عارضی ایڈریس بنائیں۔",
 		generateAddress: "ایڈریس بنائیں",
 		actionFailed: "یہ نہیں ہو سکا۔ براہِ کرم دوبارہ کوشش کریں۔",
+		loadFailedTitle: "ان باکس لوڈ نہیں ہو سکا",
+		loadFailedDescription: "اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔",
+		newEmails: "نئی ای میلز: {count}",
 		inboxTitle: "تازہ ترین ای میلز",
 		emptyInboxTitle: "آپ کا ان باکس منتظر ہے",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "استعمال کی شرائط",
 		agents: "AI ایجنٹس کے لیے smails",
 		language: "زبان",
+		skipToContent: "مواد پر جائیں",
+		mainNav: "مرکزی نیویگیشن",
+		footerNav: "فوٹر",
 		copyright: "صاف ان باکس، صاف شناخت۔",
 	},
 	common: {

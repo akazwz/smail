@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Tạo một địa chỉ tạm thời để đăng ký tài khoản và xác minh một lần.",
 		generateAddress: "Tạo địa chỉ",
 		actionFailed: "Không thực hiện được. Vui lòng thử lại.",
+		loadFailedTitle: "Không tải được hộp thư đến",
+		loadFailedDescription: "Vui lòng kiểm tra kết nối rồi thử lại.",
+		newEmails: "Thư mới: {count}",
 		inboxTitle: "Thư mới nhất",
 		emptyInboxTitle: "Hộp thư của bạn đang chờ thư",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Điều khoản sử dụng",
 		agents: "smails cho AI agent",
 		language: "Ngôn ngữ",
+		skipToContent: "Chuyển đến nội dung",
+		mainNav: "Điều hướng chính",
+		footerNav: "Chân trang",
 		copyright: "Hộp thư gọn gàng, danh tính kín đáo.",
 	},
 	common: {

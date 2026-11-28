@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"সাইন-আপ আর এককালীন ভেরিফিকেশনের জন্য একটি অস্থায়ী ঠিকানা তৈরি করুন।",
 		generateAddress: "ঠিকানা তৈরি করুন",
 		actionFailed: "এটি করা যায়নি। আবার চেষ্টা করুন।",
+		loadFailedTitle: "ইনবক্স লোড করা যায়নি",
+		loadFailedDescription: "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+		newEmails: "নতুন ইমেইল: {count}",
 		inboxTitle: "সাম্প্রতিক ইমেইল",
 		emptyInboxTitle: "আপনার ইনবক্স অপেক্ষায় আছে",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "ব্যবহারের শর্তাবলি",
 		agents: "AI এজেন্টের জন্য smails",
 		language: "ভাষা",
+		skipToContent: "মূল বিষয়বস্তুতে যান",
+		mainNav: "প্রধান নেভিগেশন",
+		footerNav: "ফুটার",
 		copyright: "পরিচ্ছন্ন ইনবক্স, পরিচ্ছন্ন পরিচয়।",
 	},
 	common: {

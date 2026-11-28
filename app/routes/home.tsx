@@ -172,15 +172,23 @@ export default function Home() {
 									}
 								>
 									{/* 没取到不等于没有地址：只给重试。 */}
-									<EmptyState icon="inbox">
-										<Button
-											variant="outline"
-											size="sm"
-											onClick={() => mailbox.refresh()}
-										>
-											<Icon name="refresh" size={14} />
-											{copy.refreshInbox}
-										</Button>
+									<EmptyState
+										icon="inbox"
+										action={
+											<Button
+												variant="outline"
+												size="sm"
+												busy={mailbox.refreshing()}
+												onClick={() => mailbox.refresh()}
+											>
+												<Icon name="refresh" size={14} />
+												{mailbox.refreshing()
+													? copy.refreshingInbox
+													: copy.refreshInbox}
+											</Button>
+										}
+									>
+										{copy.loadFailedDescription}
 									</EmptyState>
 								</Show>
 							}

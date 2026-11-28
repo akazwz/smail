@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Générez une adresse temporaire pour vos inscriptions et vos vérifications ponctuelles.",
 		generateAddress: "Générer une adresse",
 		actionFailed: "Cela n'a pas fonctionné. Veuillez réessayer.",
+		loadFailedTitle: "Impossible de charger votre boîte de réception",
+		loadFailedDescription: "Vérifiez votre connexion et réessayez.",
+		newEmails: "Nouveaux e-mails : {count}",
 		inboxTitle: "Derniers emails",
 		emptyInboxTitle: "Votre boîte de réception vous attend",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Conditions d'utilisation",
 		agents: "smails pour les agents IA",
 		language: "Langue",
+		skipToContent: "Aller au contenu",
+		mainNav: "Principale",
+		footerNav: "Pied de page",
 		copyright: "Boîte de réception propre, identité préservée.",
 	},
 	common: {

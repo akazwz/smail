@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Wygeneruj tymczasowy adres do rejestracji i jednorazowych weryfikacji.",
 		generateAddress: "Wygeneruj adres",
 		actionFailed: "Nie udało się. Spróbuj ponownie.",
+		loadFailedTitle: "Nie udało się wczytać skrzynki",
+		loadFailedDescription: "Sprawdź połączenie i spróbuj ponownie.",
+		newEmails: "Nowe wiadomości: {count}",
 		inboxTitle: "Najnowsze wiadomości",
 		emptyInboxTitle: "Twoja skrzynka czeka",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Regulamin",
 		agents: "smails dla agentów AI",
 		language: "Język",
+		skipToContent: "Przejdź do treści",
+		mainNav: "Nawigacja główna",
+		footerNav: "Stopka",
 		copyright: "Czysta skrzynka, czysta tożsamość.",
 	},
 	common: {

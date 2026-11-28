@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"회원가입과 일회성 인증에 사용할 임시 주소를 생성하세요.",
 		generateAddress: "주소 생성",
 		actionFailed: "처리하지 못했습니다. 다시 시도해 주세요.",
+		loadFailedTitle: "받은편지함을 불러오지 못했습니다",
+		loadFailedDescription: "연결을 확인한 뒤 다시 시도해 주세요.",
+		newEmails: "새 메일: {count}통",
 		inboxTitle: "최신 메일",
 		emptyInboxTitle: "받은편지함이 준비되었습니다",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "이용약관",
 		agents: "smails: AI 에이전트용 메일함",
 		language: "언어",
+		skipToContent: "본문으로 건너뛰기",
+		mainNav: "주 메뉴",
+		footerNav: "바닥글",
 		copyright: "받은편지함도, 신원도 깔끔하게.",
 	},
 	common: {

@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import * as stylex from "@stylexjs/stylex";
 
+import { pageTitle } from "#/components/page.tsx";
 import { type Locale, toLocalePath } from "#/i18n/config.ts";
 import type { MarkdownNode } from "#/types/markdown.ts";
 import { base } from "#/ui/base.ts";
@@ -10,23 +11,14 @@ import { useLocale } from "#/utils/locale.ts";
 const styles = stylex.create({
 	root: {
 		color: color.text,
-		fontSize: "1.0625rem",
+		fontSize: text.lg,
 		lineHeight: 1.75,
 		overflowWrap: "break-word",
 	},
 	// 每篇内容以一个 `##` 开头，它就是页面标题；其余小节用 `###`。
 	// 渲染时各提一级，页面才有唯一的 h1。
-	title: {
-		marginBlockStart: 0,
-		marginBlockEnd: space.xxl,
-		fontSize: text.display,
-		fontWeight: 750,
-		letterSpacing: "-0.035em",
-		lineHeight: 1.08,
-		textWrap: "balance",
-		wordBreak: "keep-all",
-		overflowWrap: "anywhere",
-	},
+	// 和其他页面的主标题同一个样子，只是下面留出和正文的距离。
+	titleGap: { marginBlockEnd: space.xxl },
 	heading: {
 		marginBlockStart: { default: space.xxl, ":first-child": 0 },
 		marginBlockEnd: space.sm,
@@ -57,10 +49,8 @@ const styles = stylex.create({
 		borderRadius: radius.xs,
 		color: color.text,
 		textDecoration: "underline",
-		textDecorationColor: {
-			default: color.borderStrong,
-			":hover": "currentColor",
-		},
+		// 下划线是正文里分辨链接的主要线索，要看得清。
+		textDecorationColor: { default: color.muted, ":hover": "currentColor" },
 		textDecorationThickness: "1px",
 		textUnderlineOffset: "0.2em",
 	},
@@ -87,7 +77,9 @@ function renderNode(node: MarkdownNode, locale: Locale): JSX.Element {
 	const children = renderNodes(node.children, locale);
 	switch (node.name) {
 		case "h2":
-			return <h1 {...stylex.attrs(styles.title)}>{children}</h1>;
+			return (
+				<h1 {...stylex.attrs(pageTitle.title, styles.titleGap)}>{children}</h1>
+			);
 		case "h3":
 			return <h2 {...stylex.attrs(styles.heading)}>{children}</h2>;
 		case "p":

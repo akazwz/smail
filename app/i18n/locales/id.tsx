@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Buat alamat sementara untuk pendaftaran dan verifikasi sekali pakai.",
 		generateAddress: "Buat alamat",
 		actionFailed: "Tidak berhasil. Silakan coba lagi.",
+		loadFailedTitle: "Kotak masuk tidak dapat dimuat",
+		loadFailedDescription: "Periksa koneksi Anda, lalu coba lagi.",
+		newEmails: "Email baru: {count}",
 		inboxTitle: "Email terbaru",
 		emptyInboxTitle: "Kotak masuk Anda sudah siap",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Ketentuan Penggunaan",
 		agents: "smails untuk agen AI",
 		language: "Bahasa",
+		skipToContent: "Langsung ke konten",
+		mainNav: "Navigasi utama",
+		footerNav: "Footer",
 		copyright: "Kotak masuk bersih, identitas terjaga.",
 	},
 	common: {
