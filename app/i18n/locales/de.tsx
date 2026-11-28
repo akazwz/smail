@@ -231,29 +231,29 @@ export const dictionary: Dictionary = {
 					"Lies die Nutzungsbedingungen von smail.pw: zulässige Nutzung, Haftungsausschlüsse und Grenzen des Dienstes.",
 			},
 			"temporary-email-no-registration": {
-				title: "Temporäre E-Mail ohne Registrierung | smail.pw",
+				title: "Temporäre E-Mail ohne Registrierung - Gratis | smail.pw",
 				description:
-					"Temp Mail ohne Registrierung, ohne Passwort und ohne persönliche Daten. Erstelle sofort ein temporäres Postfach und empfange E-Mails in Sekunden.",
+					"Nutze eine kostenlose temporäre E-Mail ohne Registrierung, Passwort oder Werbung. Erstelle ein Postfach per Klick auf smail.pw und lies Mails live.",
 			},
 			"disposable-email-for-verification": {
-				title: "Wegwerf-E-Mail für Verifizierung und OTP | smail.pw",
+				title: "Gratis Wegwerf-E-Mail für Verifizierung & OTP | smail.pw",
 				description:
-					"Empfange OTP-Codes und Bestätigungsmails in einem Wegwerf-Postfach – dein persönliches Postfach bleibt privat und frei von Spam.",
+					"Empfange OTP-Codes und Bestätigungslinks im kostenlosen Wegwerf-Postfach. Mails kommen live ohne Neuladen an – plus Tipps, falls kein Code eintrifft.",
 			},
 			"temporary-email-for-registration": {
-				title: "Temporäre E-Mail für die Registrierung | smail.pw",
+				title: "Temporäre E-Mail für Registrierung & Tests | smail.pw",
 				description:
-					"Nutze eine temporäre E-Mail für Registrierungen, Testzugänge und einmalige Anmeldungen, ohne dein dauerhaftes Postfach preiszugeben.",
+					"Registriere dich für Websites, kostenlose Tests und Foren ohne deine echte Adresse. Erstelle ein Gratis-Postfach auf smail.pw und halte Spam fern.",
 			},
 			"online-temporary-email": {
-				title: "Temporäre E-Mail online – sofort nutzbar | smail.pw",
+				title: "Temporäre E-Mail online - Live im Browser | smail.pw",
 				description:
-					"Hol dir sofort ein temporäres E-Mail-Postfach online – für Bestätigungslinks, OTP-Nachrichten und einmaligen E-Mail-Empfang.",
+					"Öffne eine kostenlose temporäre E-Mail direkt im Browser am Handy oder PC. Nichts installieren – Bestätigungscodes und Mails erscheinen live in Sekunden.",
 			},
 			"can-temporary-email-send": {
-				title: "Kann eine temporäre E-Mail Nachrichten senden? | smail.pw",
+				title: "Temporäre E-Mail senden? Nein & Alternativen | smail.pw",
 				description:
-					"Kann eine temporäre E-Mail Nachrichten senden? Warum viele Temp-Mail-Postfächer nur empfangen und wann du besser ein dauerhaftes Postfach nutzt.",
+					"Die meisten temporären E-Mails, auch smail.pw, können nur empfangen, nicht senden oder antworten. Erfahre warum und welche Alternativen es gibt.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro / smail pro | Markenklarstellung",

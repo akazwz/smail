@@ -4,9 +4,9 @@ import { type Dictionary, DictionaryContext } from "../dictionary.ts";
 
 export const dictionary: Dictionary = {
 	home: {
-		title: "Correo temporal gratis sin registro para OTP | smail.pw",
+		title: "smail.pw - Correo temporal gratis para OTP y registros",
 		description:
-			"Genera al instante un correo temporal gratis (temp mail) en smail.pw. Bandeja desechable para códigos OTP, registros rápidos y menos spam.",
+			"Crea un correo o email temporal gratis en un clic, sin registro ni contraseña. Recibe códigos OTP y correos de registro en tiempo real y evita el spam.",
 		keywords:
 			"correo temporal, correo temporal gratis, email temporal, email desechable, temp mail, sin registro, codigo otp, smail.pw",
 		heroTitle: "Tu bandeja de correo temporal en un clic.",
@@ -232,29 +232,29 @@ export const dictionary: Dictionary = {
 					"Revisa los términos de uso de smail.pw: uso aceptable, exenciones de responsabilidad y limitaciones del servicio.",
 			},
 			"temporary-email-no-registration": {
-				title: "Correo temporal sin registro (sin cuenta) | smail.pw",
+				title: "Correo temporal sin registro - Temp mail gratis | smail.pw",
 				description:
-					"Usa un correo temporal sin registro, sin contraseña ni datos personales. Genera una bandeja temporal al instante y recibe correos en segundos.",
+					"Consigue un correo temporal gratis sin registro, sin contraseña ni anuncios. Genera tu bandeja en un clic en smail.pw y recibe mensajes en tiempo real.",
 			},
 			"disposable-email-for-verification": {
-				title: "Correo desechable para verificación y OTP | smail.pw",
+				title: "Correo desechable gratis para verificación y OTP | smail.pw",
 				description:
-					"Recibe códigos OTP y correos de verificación en una bandeja desechable y mantén tu correo personal privado y sin spam.",
+					"Recibe códigos OTP y enlaces de verificación en un correo desechable gratis. Llegan en vivo sin recargar, con pasos claros si el código no aparece.",
 			},
 			"temporary-email-for-registration": {
-				title: "Correo temporal para registro | smail.pw",
+				title: "Correo temporal para registros y pruebas gratis | smail.pw",
 				description:
-					"Usa un correo temporal para registros, pruebas gratuitas y altas puntuales sin exponer tu correo de siempre.",
+					"Regístrate en webs, pruebas gratis y foros sin dar tu correo real. Crea una bandeja temporal gratis en smail.pw y mantén el spam fuera de tu bandeja.",
 			},
 			"online-temporary-email": {
-				title: "Correo temporal online inmediato | smail.pw",
+				title: "Correo temporal online - Bandeja web en vivo | smail.pw",
 				description:
-					"Obtén al instante una bandeja de correo temporal online para enlaces de verificación, códigos OTP y recepción puntual de correos.",
+					"Abre un correo temporal online gratis en el navegador desde el móvil o PC. Sin instalar nada: códigos de verificación y correos llegan en segundos.",
 			},
 			"can-temporary-email-send": {
-				title: "¿El correo temporal puede enviar mensajes? | smail.pw",
+				title: "¿El correo temporal puede enviar? No y qué usar | smail.pw",
 				description:
-					"Descubre si un correo temporal puede enviar mensajes, por qué muchos son solo de recepción y cuándo conviene usar un correo permanente.",
+					"La mayoría de los correos temporales, incluido smail.pw, solo reciben y no envían ni responden. Descubre por qué, qué hacer y qué alternativa usar.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro / smail pro | Aclaración de marca",

@@ -230,29 +230,29 @@ export const dictionary: Dictionary = {
 					"Xem điều khoản sử dụng smail.pw, gồm quy định sử dụng hợp lệ, tuyên bố miễn trừ và các giới hạn của dịch vụ.",
 			},
 			"temporary-email-no-registration": {
-				title: "Email tạm thời không cần đăng ký (mail ảo) | smail.pw",
+				title: "Email tạm thời không đăng ký - Mail ảo miễn phí | smail.pw",
 				description:
-					"Dùng mail ảo không cần đăng ký, không mật khẩu, không thông tin cá nhân. Tạo hộp thư tạm thời tức thì và nhận email trong vài giây.",
+					"Dùng email tạm thời miễn phí không cần đăng ký, không mật khẩu, không quảng cáo. Tạo hộp thư một chạm trên smail.pw và nhận thư trực tiếp ngay.",
 			},
 			"disposable-email-for-verification": {
-				title: "Email dùng một lần để xác minh & nhận mã OTP | smail.pw",
+				title: "Email dùng một lần miễn phí xác minh & nhận OTP | smail.pw",
 				description:
-					"Nhận mã OTP và email xác minh trong hộp thư dùng một lần, giữ cho hộp thư cá nhân của bạn riêng tư và không có thư rác.",
+					"Nhận mã OTP và liên kết xác nhận trong hộp thư dùng một lần miễn phí. Thư đến trực tiếp không cần tải lại trang, kèm cách xử lý khi không thấy mã.",
 			},
 			"temporary-email-for-registration": {
-				title: "Email tạm thời để đăng ký tài khoản (mail ảo) | smail.pw",
+				title: "Email tạm thời để đăng ký & dùng thử miễn phí | smail.pw",
 				description:
-					"Dùng email tạm thời khi đăng ký, tạo tài khoản dùng thử và các lần đăng ký một lần mà không để lộ hộp thư lâu dài của bạn.",
+					"Đăng ký trang web, dùng thử miễn phí và diễn đàn mà không lộ email thật. Tạo hộp thư tạm miễn phí trên smail.pw để chặn thư quảng cáo làm phiền.",
 			},
 			"online-temporary-email": {
-				title: "Email tạm thời online (mail ảo dùng ngay) | smail.pw",
+				title: "Email tạm thời online - Hộp thư trực tiếp | smail.pw",
 				description:
-					"Có ngay hộp thư email tạm thời trực tuyến để nhận liên kết xác minh, mã OTP và nhận thư một lần.",
+					"Mở email tạm thời online miễn phí ngay trên trình duyệt điện thoại hay máy tính. Không cần cài đặt — mã xác minh và thư mới tự hiện sau vài giây.",
 			},
 			"can-temporary-email-send": {
-				title: "Email tạm thời có gửi thư được không? | smail.pw",
+				title: "Email tạm thời gửi được không? Không & giải pháp | smail.pw",
 				description:
-					"Tìm hiểu email tạm thời có gửi thư được không, vì sao nhiều mail ảo chỉ nhận thư và khi nào nên dùng hộp thư lâu dài.",
+					"Hầu hết email tạm thời, gồm cả smail.pw, chỉ nhận thư chứ không gửi hay trả lời được. Xem lý do, cách xử lý khi bị yêu cầu trả lời và giải pháp thay thế.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw và smailpro / smail pro | Làm rõ thương hiệu",

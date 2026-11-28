@@ -231,29 +231,29 @@ export const dictionary: Dictionary = {
 					"Leggi i termini di utilizzo di smail.pw: uso consentito, esclusioni di garanzia e limiti del servizio.",
 			},
 			"temporary-email-no-registration": {
-				title: "Email temporanea senza registrazione (temp mail) | smail.pw",
+				title: "Email temporanea senza registrazione - Gratis | smail.pw",
 				description:
-					"Usa una temp mail senza registrazione, password o dati personali. Genera subito una casella temporanea e ricevi le email in pochi secondi.",
+					"Ottieni un'email temporanea gratis senza registrazione, password né pubblicità. Crea una casella in un clic su smail.pw e ricevi i messaggi dal vivo.",
 			},
 			"disposable-email-for-verification": {
-				title: "Email usa e getta per verifica e codici OTP | smail.pw",
+				title: "Email usa e getta gratis per verifica e OTP | smail.pw",
 				description:
-					"Ricevi codici OTP ed email di verifica in una casella usa e getta, tenendo la tua casella personale riservata e libera dallo spam.",
+					"Ricevi codici OTP e link di conferma in una casella usa e getta gratis. I messaggi arrivano dal vivo senza aggiornare, con soluzioni se il codice tarda.",
 			},
 			"temporary-email-for-registration": {
-				title: "Email temporanea per registrazioni e iscrizioni | smail.pw",
+				title: "Email temporanea per registrazioni e prove | smail.pw",
 				description:
-					"Usa un'email temporanea per registrazioni, account di prova e iscrizioni occasionali, senza esporre la casella che usi nel lungo periodo.",
+					"Registrati su siti, prove gratuite e forum senza dare la tua email reale. Crea una casella gratis su smail.pw e tieni fuori lo spam promozionale.",
 			},
 			"online-temporary-email": {
-				title: "Email temporanea online (temp mail immediata) | smail.pw",
+				title: "Email temporanea online - Live nel browser | smail.pw",
 				description:
-					"Ottieni subito una casella email temporanea online per link di verifica, codici OTP e ricezione occasionale di email.",
+					"Apri un'email temporanea online gratis nel browser da telefono o PC. Niente da installare: codici di verifica ed email arrivano dal vivo in pochi secondi.",
 			},
 			"can-temporary-email-send": {
-				title: "Email temporanea: si può inviare? (Solo ricezione) | smail.pw",
+				title: "L'email temporanea può inviare? No e alternative | smail.pw",
 				description:
-					"Scopri se un'email temporanea può inviare messaggi, perché molte temp mail sono di sola ricezione e quando serve invece una casella permanente.",
+					"Quasi tutte le email temporanee, inclusa smail.pw, ricevono solo e non inviano né rispondono. Scopri perché, come fare e quali alternative usare.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro / smail pro | Chiarimento sul marchio",

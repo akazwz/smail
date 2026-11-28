@@ -220,29 +220,29 @@ export const dictionary: Dictionary = {
 					"smail.pw 的使用条款，包括可接受的使用方式、免责声明和服务限制。",
 			},
 			"temporary-email-no-registration": {
-				title: "免注册临时邮箱（无需注册）| smail.pw",
+				title: "免注册临时邮箱 - 免费即开收件箱 | smail.pw",
 				description:
-					"免注册临时邮箱：不用密码，不用填个人信息，一键生成临时收件箱，几秒钟就能收到邮件。",
+					"免费免注册临时邮箱，无需密码、不填个人信息且无广告。在 smail.pw 一键生成收件箱，打开浏览器即可实时接收邮件。",
 			},
 			"disposable-email-for-verification": {
-				title: "验证码一次性邮箱（OTP 临时邮箱）| smail.pw",
+				title: "免费验证码一次性邮箱 - 实时接收 OTP | smail.pw",
 				description:
-					"用一次性邮箱接收验证码（OTP）和验证邮件，不暴露个人邮箱，也不给它招来垃圾邮件。",
+					"用免费一次性邮箱接收 OTP 验证码和确认链接，新邮件实时到达无需手动刷新，同时附收不到验证码时的快速排查步骤。",
 			},
 			"temporary-email-for-registration": {
-				title: "注册用临时邮箱（临时邮箱注册）| smail.pw",
+				title: "注册用临时邮箱 - 网站注册与免费试用 | smail.pw",
 				description:
-					"注册账号、开通试用或只用一次的服务时，用临时邮箱接收验证邮件，不必暴露长期使用的邮箱。",
+					"注册网站、体验免费试用或加入论坛时，不必交出你的常用邮箱。在 smail.pw 一键生成免费临时邮箱，把营销邮件挡在主邮箱之外。",
 			},
 			"online-temporary-email": {
-				title: "在线临时邮箱（即时收信）| smail.pw",
+				title: "在线临时邮箱 - 浏览器实时收信 | smail.pw",
 				description:
-					"打开网页就能用的在线临时邮箱，用来接收验证链接、验证码（OTP）和一次性邮件。",
+					"在手机或电脑浏览器里免费打开 smail.pw 在线临时邮箱，无需安装任何应用，新验证码和邮件几秒内自动实时送达。",
 			},
 			"can-temporary-email-send": {
-				title: "临时邮箱可以发送邮件吗？| smail.pw",
+				title: "临时邮箱能发邮件吗？不能，原因与替代方案 | smail.pw",
 				description:
-					"临时邮箱能不能发邮件？为什么多数临时邮箱只能收信，以及什么时候该改用长期邮箱。",
+					"包括 smail.pw 在内的多数临时邮箱只能收信，不能发信或回复。了解只收不发的原因、遇到回复验证怎么办，以及可发信的替代方案。",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw 与 smailpro / smail pro 关系说明",

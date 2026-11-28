@@ -228,29 +228,29 @@ export const dictionary: Dictionary = {
 					"허용되는 사용 범위, 면책 조항, 서비스 제한 사항 등 smail.pw 이용 조건을 확인하세요.",
 			},
 			"temporary-email-no-registration": {
-				title: "가입 없는 임시 이메일 | smail.pw",
+				title: "가입 없는 무료 임시 이메일 - 바로 사용 | smail.pw",
 				description:
-					"비밀번호도 개인정보도 필요 없는, 가입 없는 임시 메일을 사용하세요. 임시 받은편지함을 즉시 생성하고 몇 초 만에 메일을 받을 수 있습니다.",
+					"회원가입, 비밀번호, 광고 없는 무료 임시 이메일. smail.pw에서 한 번의 클릭으로 받은편지함을 만들고 브라우저에서 실시간으로 메일을 받으세요.",
 			},
 			"disposable-email-for-verification": {
-				title: "인증용 일회용 이메일(OTP) | smail.pw",
+				title: "무료 인증·OTP용 일회용 이메일 | smail.pw",
 				description:
-					"OTP와 인증 메일을 일회용 받은편지함으로 받아, 개인 메일함을 노출하지 않고 스팸 없이 유지하세요.",
+					"무료 일회용 받은편지함으로 OTP 인증 코드와 확인 링크를 받으세요. 새로고침 없이 실시간 수신되며 코드가 오지 않을 때의 해결 방법도 안내합니다.",
 			},
 			"temporary-email-for-registration": {
-				title: "회원가입용 임시 이메일 | smail.pw",
+				title: "회원가입·무료 체험용 임시 이메일 | smail.pw",
 				description:
-					"회원가입, 체험판 신청, 일회성 온보딩에 임시 이메일을 사용해 오래 써 온 메일함을 노출하지 마세요.",
+					"실제 주소를 노출하지 않고 웹사이트 회원가입, 무료 체험, 커뮤니티 가입을 진행하세요. smail.pw 무료 임시 메일함으로 마케팅 스팸을 막을 수 있습니다.",
 			},
 			"online-temporary-email": {
-				title: "온라인 임시 이메일 즉시 사용 | smail.pw",
+				title: "온라인 임시 이메일 - 브라우저 실시간 수신 | smail.pw",
 				description:
-					"인증 링크와 OTP 메일 수신, 일회성 메일 수신에 쓸 온라인 임시 이메일 받은편지함을 즉시 만드세요.",
+					"설치 없이 모바일·PC 브라우저에서 바로 여는 무료 온라인 임시 이메일입니다. 인증 코드와 새 메일이 새로고침 없이 몇 초 만에 실시간으로 도착합니다.",
 			},
 			"can-temporary-email-send": {
-				title: "임시 이메일로 메일을 보낼 수 있나요? | smail.pw",
+				title: "임시 이메일 발신 가능할까? 이유와 대안 | smail.pw",
 				description:
-					"임시 이메일로 메일을 보낼 수 있는지, 많은 임시 받은편지함이 수신 전용인 이유, 장기적으로 사용하는 이메일이 필요한 경우를 설명합니다.",
+					"smail.pw를 포함한 대부분 임시 이메일은 수신 전용이라 발신·답장이 불가합니다. 이유와 회신 인증 대처법, 발신 가능한 대안까지 알아보세요.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw vs smailpro | 브랜드 안내",

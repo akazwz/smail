@@ -231,29 +231,29 @@ export const dictionary: Dictionary = {
 					"Zapoznaj się z zasadami korzystania ze smail.pw: dozwolone użycie, wyłączenia gwarancji i ograniczenia usługi.",
 			},
 			"temporary-email-no-registration": {
-				title: "Tymczasowy email bez rejestracji (temp mail) | smail.pw",
+				title: "Tymczasowy email bez rejestracji - Za darmo | smail.pw",
 				description:
-					"Korzystaj z temp mail bez rejestracji, hasła i danych osobowych. Wygeneruj tymczasową skrzynkę od ręki i odbieraj wiadomości w kilka sekund.",
+					"Odbierz darmowy tymczasowy email bez rejestracji, hasła i reklam. Utwórz skrzynkę jednym kliknięciem na smail.pw i odbieraj wiadomości na żywo.",
 			},
 			"disposable-email-for-verification": {
-				title: "Jednorazowy email do weryfikacji i kodów OTP | smail.pw",
+				title: "Darmowy jednorazowy email do weryfikacji i OTP | smail.pw",
 				description:
-					"Odbieraj kody OTP i wiadomości weryfikacyjne w jednorazowej skrzynce, a prywatną pocztę zachowaj dla siebie i bez spamu.",
+					"Odbieraj kody OTP i linki aktywacyjne w darmowej jednorazowej skrzynce. Maile docierają na żywo bez odświeżania, plus wskazówki, gdy kod nie przychodzi.",
 			},
 			"temporary-email-for-registration": {
-				title: "Tymczasowy email do rejestracji (temp mail) | smail.pw",
+				title: "Tymczasowy email do rejestracji i kont próbnych | smail.pw",
 				description:
-					"Używaj tymczasowego emaila przy rejestracji, kontach próbnych i jednorazowych zapisach, nie ujawniając swojej stałej skrzynki.",
+					"Rejestruj się na stronach, w wersjach próbnych i na forach bez podawania prawdziwego adresu. Załóż darmową skrzynkę na smail.pw i uniknij spamu.",
 			},
 			"online-temporary-email": {
-				title: "Tymczasowy email online (temp mail od ręki) | smail.pw",
+				title: "Tymczasowy email online - W przeglądarce | smail.pw",
 				description:
-					"Załóż od ręki tymczasową skrzynkę e-mail online na linki weryfikacyjne, kody OTP i jednorazowy odbiór poczty.",
+					"Otwórz darmowy tymczasowy email online w przeglądarce na telefonie lub komputerze. Bez instalacji — kody weryfikacyjne i maile pojawiają się w sekundy.",
 			},
 			"can-temporary-email-send": {
-				title: "Tymczasowy email: czy można wysyłać? (Tylko odbiór) | smail.pw",
+				title: "Czy tymczasowy email wysyła? Nie i alternatywy | smail.pw",
 				description:
-					"Sprawdź, czy z tymczasowego emaila można wysyłać wiadomości, dlaczego wiele skrzynek temp mail działa tylko na odbiór i kiedy lepiej użyć stałej poczty.",
+					"Większość tymczasowych skrzynek, w tym smail.pw, tylko odbiera — bez wysyłania i odpowiedzi. Sprawdź dlaczego, co zrobić przy weryfikacji i co wybrać.",
 			},
 			"smail-vs-smailpro": {
 				title: "smail.pw a smailpro / smail pro | Wyjaśnienie dotyczące marki",
