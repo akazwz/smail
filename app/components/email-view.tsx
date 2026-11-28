@@ -2,9 +2,11 @@ import * as stylex from "@stylexjs/stylex";
 import { createMemo, Errored, Loading, Show } from "solid-js";
 
 import { getEmailBody } from "#/data.ts";
+import { toIntlLocale } from "#/i18n/config.ts";
 import type { Dictionary } from "#/i18n/dictionary.ts";
 import { Spinner } from "#/ui/Spinner.tsx";
 import { color, radius, space, text } from "#/ui/tokens.stylex.ts";
+import { useLocale } from "#/utils/locale.ts";
 import type { Email } from "#contract";
 
 const styles = stylex.create({
@@ -53,6 +55,7 @@ export function EmailView(props: {
 	email: Email;
 	copy: Dictionary["home"]["modal"];
 }) {
+	const locale = useLocale();
 	const body = createMemo(() => getEmailBody(props.email.id));
 
 	const empty = () => (
@@ -71,7 +74,8 @@ export function EmailView(props: {
 				<div {...stylex.attrs(styles.detail)}>
 					<dt {...stylex.attrs(styles.label)}>{props.copy.time}</dt>
 					<dd {...stylex.attrs(styles.value)}>
-						{new Date(props.email.time).toLocaleString()}
+						{/* 和收件箱列表一样：按页面的语言写，按访客自己的时区算。 */}
+						{new Date(props.email.time).toLocaleString(toIntlLocale(locale()))}
 					</dd>
 				</div>
 			</dl>

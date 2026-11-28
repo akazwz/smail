@@ -12,10 +12,7 @@ const styles = stylex.create({
 		paddingInline: space.md,
 		borderWidth: "1px",
 		borderStyle: "solid",
-		borderColor: {
-			default: color.borderStrong,
-			":focus-visible": color.accent,
-		},
+		borderColor: { default: color.field, ":focus-visible": color.focus },
 		borderRadius: radius.sm,
 		backgroundColor: color.raised,
 		color: color.text,
@@ -23,7 +20,7 @@ const styles = stylex.create({
 		// 不小于 16px：再小的话 iPhone 聚焦输入框时会自动放大整个页面。
 		fontSize: "1rem",
 		lineHeight: 1.5,
-		outlineColor: color.accent,
+		outlineColor: color.focus,
 		outlineOffset: "1px",
 		outlineStyle: { default: "none", ":focus-visible": "solid" },
 		outlineWidth: "2px",

@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Kayıtlar ve tek seferlik doğrulamalar için geçici bir adres oluşturun.",
 		generateAddress: "Adres oluştur",
 		actionFailed: "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+		loadFailedTitle: "Gelen kutusu yüklenemedi",
+		loadFailedDescription: "Bağlantınızı kontrol edip tekrar deneyin.",
+		newEmails: "Yeni e-postalar: {count}",
 		inboxTitle: "Son e-postalar",
 		emptyInboxTitle: "Gelen kutunuz bekliyor",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Kullanım Koşulları",
 		agents: "Yapay zekâ ajanları için smails",
 		language: "Dil",
+		skipToContent: "İçeriğe geç",
+		mainNav: "Ana menü",
+		footerNav: "Alt bilgi",
 		copyright: "Temiz gelen kutusu, temiz kimlik.",
 	},
 	common: {

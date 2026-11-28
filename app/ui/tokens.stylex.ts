@@ -16,19 +16,24 @@ export const color = stylex.defineVars({
 	raised: { default: "#ffffff", [DARK]: "#181715" },
 	border: { default: "#e6e3da", [DARK]: "#272622" },
 	borderStrong: { default: "#cfcbbf", [DARK]: "#3b3934" },
+	// 输入框的边框：它是找到输入框的唯一线索，和周围的底色要有 3:1。
+	field: { default: "#8a867b", [DARK]: "#6b685f" },
 	text: { default: "#16150f", [DARK]: "#f2f1ec" },
 	muted: { default: "#5f5d55", [DARK]: "#a8a69c" },
 	// 最弱的文字，用在 12–13px 的辅助信息上；在 bg 和 raised 上仍有 4.5:1。
 	subtle: { default: "#74726a", [DARK]: "#8b897f" },
-	// accent 是填充色，上面的文字用 onAccent。带强调色的文字用 accentText。
+	// accent 是点缀用的填充色。带强调色的文字用 accentText。
 	accent: "#ff5a1f",
 	accentText: { default: "#c2410c", [DARK]: "#ff7a45" },
-	onAccent: "#16150f",
+	// 键盘焦点环。浅色底上 accent 不到 3:1，换深一点的同色系。
+	focus: { default: "#c2410c", [DARK]: "#ff5a1f" },
 	// 没法撤销的操作（确认框里的确认按钮）。上面的文字用 onDanger。
 	danger: { default: "#c62828", [DARK]: "#d32f2f" },
 	onDanger: "#ffffff",
 	// “正在工作”的状态点。
 	live: { default: "#2b9a66", [DARK]: "#3dd68c" },
+	// 表示成功的文字：在 bg、surface、raised 上都有 4.5:1。
+	liveText: { default: "#1f7a50", [DARK]: "#3dd68c" },
 	// 头像底色（下面的 tone）上面的字。
 	onTone: "#ffffff",
 	// 邮件正文的底：邮件自带的样式按白底设计，深色模式下也保持白色。
@@ -65,6 +70,12 @@ export const space = stylex.defineVars({
 export const frame = stylex.defineVars({
 	width: "72rem",
 	gutter: { default: "2.5rem", "@media (max-width: 640px)": "1.5rem" },
+});
+
+// 控件的高度。按钮按它定尺寸，占位块也按它画，两边不会对不上。
+export const control = stylex.defineVars({
+	sm: "2rem",
+	md: "2.75rem",
 });
 
 export const radius = stylex.defineVars({

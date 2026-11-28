@@ -16,6 +16,14 @@ body {
 	margin: 0;
 }
 
+/*
+ * 只为把焦点移过去才加了 tabindex="-1" 的元素（正文区域、跳转后的页面标题）：
+ * 它们本身不可交互，聚焦时不画焦点环。
+ */
+[tabindex="-1"]:focus {
+	outline: none;
+}
+
 /* 选中文字的底色：和 tokens.stylex.ts 里的 accent 是同一个橙色。 */
 ::selection {
 	background-color: rgb(255 90 31 / 0.28);

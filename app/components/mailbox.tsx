@@ -1,15 +1,30 @@
 import type { JSX } from "@solidjs/web";
 import * as stylex from "@stylexjs/stylex";
-import { createSignal, Show } from "solid-js";
+import {
+	createEffect,
+	createMemo,
+	createSignal,
+	onCleanup,
+	onFlush,
+	Show,
+} from "solid-js";
 
 import { type Locale, toIntlLocale } from "#/i18n/config.ts";
 import { useDictionary } from "#/i18n/dictionary.ts";
+import { base } from "#/ui/base.ts";
 import { Button } from "#/ui/Button.tsx";
 import { ConfirmDialog } from "#/ui/ConfirmDialog.tsx";
 import { Dot } from "#/ui/Dot.tsx";
 import { Icon } from "#/ui/Icon.tsx";
 import { Skeleton } from "#/ui/Skeleton.tsx";
-import { color, radius, shadow, space, text } from "#/ui/tokens.stylex.ts";
+import {
+	color,
+	control,
+	radius,
+	shadow,
+	space,
+	text,
+} from "#/ui/tokens.stylex.ts";
 import type { InboxController } from "#/utils/inbox.ts";
 import { useLocale } from "#/utils/locale.ts";
 import { fillTemplate } from "#/utils/template.ts";
@@ -129,12 +144,12 @@ const styles = stylex.create({
 		flexShrink: 0,
 		alignItems: "center",
 		gap: space.xs,
-		minHeight: "2.75rem",
+		minHeight: control.md,
 	},
 	group: { display: "flex", flexGrow: 1, alignItems: "center", gap: space.xs },
 	ghostAddress: { width: "min(100%, 14em)", height: "0.8em" },
-	ghostCopy: { width: "4.75rem", height: "2rem" },
-	ghostIcon: { width: "2rem", height: "2rem" },
+	ghostCopy: { width: "4.75rem", height: control.sm },
+	ghostIcon: { width: control.sm, height: control.sm },
 	toolbar: {
 		display: "flex",
 		alignItems: "center",
@@ -153,7 +168,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: space.sm,
 		minWidth: 0,
-		minHeight: "2rem",
+		minHeight: control.sm,
 	},
 	// 标题不折行，放不下就省略：折成两行会让这一行变高，而没有地址时右边是空的、不会折，
 	// 两种状态高度就不一样了。
@@ -200,6 +215,28 @@ const styles = stylex.create({
 	},
 });
 
+// 把焦点交给一个刚换上来的按钮。原来按着的按钮被换掉时焦点会落回页面开头，
+// 键盘和读屏用户就不知道自己在哪了。在换按钮的那次更新里直接调用：这时新按钮已经
+// 在页面上，旧按钮可能还没移走。焦点还在这一排按钮上，或者已经掉回页面开头时才移；
+// 用户已经把焦点移到别处就不动。
+function focusReplacement(
+	area: HTMLElement | undefined,
+	target: HTMLElement | undefined,
+) {
+	const active = document.activeElement;
+	if (
+		!active ||
+		active === document.body ||
+		!active.isConnected ||
+		area?.contains(active)
+	) {
+		target?.focus();
+	}
+}
+
+// 读屏器播报的间隔：同一句话要再读一遍时，先清空、隔一会儿再放回去。
+const ANNOUNCE_DELAY_MS = 100;
+
 function formatRefreshTime(timestamp: number, locale: Locale): string {
 	// 访客自己的时区。收件箱只在浏览器里取，没有“服务端渲染的时间和浏览器对不上”的问题。
 	return new Date(timestamp).toLocaleTimeString(toIntlLocale(locale), {
@@ -230,24 +267,78 @@ export function Mailbox(props: {
 
 	const { inbox, address, live, refreshing, pending, failed } = props.inbox;
 	const busy = () => pending() !== null;
+	let actionsArea: HTMLDivElement | undefined;
+	let copyButton: HTMLButtonElement | undefined;
+	let generateButton: HTMLButtonElement | undefined;
+
+	// 只给读屏器听的一句话（“已复制”“新邮件：2 封”）。看得见的界面已经说明了这些。
+	const [announcement, setAnnouncement] = createSignal("");
+	let announceTimer: ReturnType<typeof setTimeout> | undefined;
+	const announce = (message: string) => {
+		setAnnouncement("");
+		clearTimeout(announceTimer);
+		announceTimer = setTimeout(
+			() => setAnnouncement(message),
+			ANNOUNCE_DELAY_MS,
+		);
+	};
+	onCleanup(() => clearTimeout(announceTimer));
+
+	// 同一个地址下多出来的邮件就是新到的。第一次取到、换了地址时不算。
+	// 等验证码的人不用反复去读列表。
+	createEffect(
+		() => ({
+			address: address(),
+			ids: inbox().emails.map((email) => email.id),
+		}),
+		(current, previous) => {
+			if (!current.address || previous?.address !== current.address) return;
+			const seen = new Set(previous.ids);
+			const count = current.ids.filter((id) => !seen.has(id)).length;
+			if (count > 0) {
+				announce(fillTemplate(copy.newEmails, { count: String(count) }));
+			}
+		},
+	);
 
 	const copyAddress = async (value: string) => {
 		try {
 			await navigator.clipboard.writeText(value);
 			setCopied(true);
+			announce(copy.copied);
 			setTimeout(() => setCopied(false), 1500);
 		} catch {
 			// 剪贴板不可用时地址本身仍然可以手动选中
 		}
 	};
 
+	// 生成、删除地址会把按着的按钮整个换掉：地址真的变了（新按钮已经换上）之后，
+	// 把焦点交给新按钮。没成功时地址不变，按钮还在，焦点也还在它上面。
+	let focusAfterChange: (() => HTMLElement | undefined) | null = null;
+	// effect 不比较新旧值，收件箱每重算一次都会跑；包一层 memo，地址真的变了才往下走。
+	const currentAddress = createMemo(address);
+	createEffect(currentAddress, () => {
+		const target = focusAfterChange;
+		focusAfterChange = null;
+		if (target) focusReplacement(actionsArea, target());
+	});
+	const expectChange = async (
+		run: () => Promise<boolean>,
+		target: () => HTMLElement | undefined,
+	) => {
+		focusAfterChange = target;
+		if (!(await run())) focusAfterChange = null;
+	};
+
 	const confirm = () => {
 		const intent = confirming();
-		setConfirming(null);
+		// 确认框马上关：不跟着下面的操作一起等到请求结束。它一关，焦点就回到打开它的按钮上。
+		onFlush(() => setConfirming(null));
 		if (intent === "replace") {
-			props.inbox.replace();
+			// 更换按钮还在原处，确认框关上时焦点就回到它上面了。
+			void props.inbox.replace();
 		} else if (intent === "delete") {
-			props.inbox.remove();
+			void expectChange(props.inbox.remove, () => generateButton);
 		}
 	};
 
@@ -265,7 +356,9 @@ export function Mailbox(props: {
 								fallback={
 									<>
 										<p data-guest="" {...stylex.attrs(styles.placeholder)}>
-											{copy.noAddressTitle}
+											{inbox().status === "failed"
+												? copy.loadFailedTitle
+												: copy.noAddressTitle}
 										</p>
 										<span data-pending="" {...stylex.attrs(styles.group)}>
 											<Skeleton xstyle={styles.ghostAddress} />
@@ -284,7 +377,12 @@ export function Mailbox(props: {
 							</Show>
 						</div>
 					</div>
-					<div {...stylex.attrs(styles.actions)}>
+					<div
+						ref={(node) => {
+							actionsArea = node;
+						}}
+						{...stylex.attrs(styles.actions)}
+					>
 						<Show
 							when={address()}
 							fallback={
@@ -292,8 +390,17 @@ export function Mailbox(props: {
 									<div data-guest="" {...stylex.attrs(styles.group)}>
 										{/* 没取到不等于没有地址：这时不让生成，免得把原来的地址顶掉。 */}
 										<Button
-											disabled={busy() || inbox().status === "failed"}
-											onClick={() => props.inbox.generate()}
+											ref={(node: HTMLButtonElement) => {
+												generateButton = node;
+											}}
+											disabled={inbox().status === "failed"}
+											busy={busy()}
+											onClick={() =>
+												void expectChange(
+													props.inbox.generate,
+													() => copyButton,
+												)
+											}
 										>
 											<Icon name="plus" size={16} />
 											{pending() === "generate"
@@ -311,7 +418,13 @@ export function Mailbox(props: {
 						>
 							{(current) => (
 								<>
-									<Button size="sm" onClick={() => copyAddress(current())}>
+									<Button
+										ref={(node: HTMLButtonElement) => {
+											copyButton = node;
+										}}
+										size="sm"
+										onClick={() => copyAddress(current())}
+									>
 										<Icon name={copied() ? "check" : "copy"} size={14} />
 										{copied() ? copy.copied : copy.copy}
 									</Button>
@@ -322,7 +435,7 @@ export function Mailbox(props: {
 										icon
 										aria-label={copy.replaceAddress}
 										title={copy.replaceAddress}
-										disabled={busy()}
+										busy={busy()}
 										onClick={() => setConfirming("replace")}
 									>
 										<Icon name="shuffle" size={16} />
@@ -333,7 +446,7 @@ export function Mailbox(props: {
 										icon
 										aria-label={copy.deleteAddress}
 										title={copy.deleteAddress}
-										disabled={busy()}
+										busy={busy()}
 										onClick={() => setConfirming("delete")}
 									>
 										<Icon name="trash" size={16} />
@@ -362,7 +475,7 @@ export function Mailbox(props: {
 								variant="quiet"
 								size="sm"
 								onClick={() => props.inbox.refresh()}
-								disabled={refreshing()}
+								busy={refreshing()}
 							>
 								<span
 									{...stylex.attrs(
@@ -383,6 +496,9 @@ export function Mailbox(props: {
 						<Show when={failed()}>
 							<p {...stylex.attrs(styles.notice)}>{copy.actionFailed}</p>
 						</Show>
+					</div>
+					<div role="status" {...stylex.attrs(base.visuallyHidden)}>
+						{announcement()}
 					</div>
 				</div>
 			</div>

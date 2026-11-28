@@ -34,7 +34,7 @@ const styles = stylex.create({
 		transitionDuration: "120ms",
 		transitionProperty: "background-color",
 		// 焦点环画在里面：行贴着卡片的边，画在外面会被裁掉。
-		outlineColor: color.accent,
+		outlineColor: color.focus,
 		outlineOffset: "-2px",
 		outlineStyle: { default: "none", ":focus-visible": "solid" },
 		outlineWidth: "2px",
@@ -133,6 +133,7 @@ export function EmailList(props: {
 					<li {...stylex.attrs(styles.item)}>
 						<button
 							type="button"
+							aria-haspopup="dialog"
 							onClick={() => props.onOpen(email())}
 							{...stylex.attrs(styles.email)}
 						>

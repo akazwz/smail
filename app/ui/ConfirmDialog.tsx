@@ -1,22 +1,14 @@
 import type { JSX } from "@solidjs/web";
 import * as stylex from "@stylexjs/stylex";
-import { createEffect, createUniqueId } from "solid-js";
+import { createUniqueId } from "solid-js";
 
+import { base } from "./base.ts";
 import { Button } from "./Button.tsx";
-import { color, radius, shadow, space, text } from "./tokens.stylex.ts";
+import { useModal } from "./modal.ts";
+import { color, space, text } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
-	// 布局写在里面的元素上：给 dialog 本身设 display 会让它关着也显示。
-	dialog: {
-		width: "min(26rem, calc(100vw - 2rem))",
-		padding: 0,
-		borderWidth: 0,
-		borderRadius: radius.md,
-		backgroundColor: color.raised,
-		color: color.text,
-		boxShadow: shadow.raised,
-		"::backdrop": { backgroundColor: color.scrim },
-	},
+	dialog: { width: "min(26rem, calc(100vw - 2rem))" },
 	body: { display: "grid", gap: space.md, padding: space.xl },
 	title: { margin: 0, fontSize: text.lg, fontWeight: 600, lineHeight: 1.4 },
 	description: {
@@ -47,41 +39,23 @@ export function ConfirmDialog(props: {
 	onCancel: () => void;
 	children: JSX.Element;
 }) {
-	let element: HTMLDialogElement | undefined;
-	// 这次按下是否始于背景：从对话框里按下、拖到背景上松开，不算点背景。
-	let pressedBackdrop = false;
+	const modal = useModal(
+		() => props.open,
+		() => props.onCancel(),
+	);
 	const titleId = createUniqueId();
 	const descriptionId = createUniqueId();
 
-	createEffect(
-		() => props.open,
-		(open) => {
-			if (!element) return;
-			if (open && !element.open) element.showModal();
-			else if (!open && element.open) element.close();
-		},
-	);
-
 	return (
 		<dialog
-			ref={(node) => {
-				element = node;
-			}}
+			ref={modal.ref}
 			role="alertdialog"
 			aria-labelledby={titleId}
 			aria-describedby={descriptionId}
-			onPointerDown={(event) => {
-				pressedBackdrop = event.target === element;
-			}}
-			onClick={(event) => {
-				if (event.target === element && pressedBackdrop) props.onCancel();
-				pressedBackdrop = false;
-			}}
-			onClose={() => {
-				// Esc 关闭：浏览器已经关了，只需告诉调用方。
-				if (props.open) props.onCancel();
-			}}
-			{...stylex.attrs(styles.dialog)}
+			onPointerDown={modal.onPointerDown}
+			onClick={modal.onClick}
+			onClose={modal.onClose}
+			{...stylex.attrs(base.dialog, styles.dialog)}
 		>
 			<div {...stylex.attrs(styles.body)}>
 				<h2 id={titleId} {...stylex.attrs(styles.title)}>

@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Gere um endereço temporário para cadastros e verificações pontuais.",
 		generateAddress: "Gerar endereço",
 		actionFailed: "Não deu certo. Tente novamente.",
+		loadFailedTitle: "Não foi possível carregar sua caixa de entrada",
+		loadFailedDescription: "Verifique sua conexão e tente novamente.",
+		newEmails: "Novos emails: {count}",
 		inboxTitle: "Últimos emails",
 		emptyInboxTitle: "Sua caixa de entrada está pronta",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Termos de uso",
 		agents: "smails para agentes de IA",
 		language: "Idioma",
+		skipToContent: "Pular para o conteúdo",
+		mainNav: "Principal",
+		footerNav: "Rodapé",
 		copyright: "Caixa limpa, identidade limpa.",
 	},
 	common: {

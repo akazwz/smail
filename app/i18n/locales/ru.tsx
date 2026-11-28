@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Создайте временный адрес для регистраций и разовых подтверждений.",
 		generateAddress: "Создать адрес",
 		actionFailed: "Не получилось. Попробуйте ещё раз.",
+		loadFailedTitle: "Не удалось загрузить входящие",
+		loadFailedDescription: "Проверьте подключение и попробуйте ещё раз.",
+		newEmails: "Новые письма: {count}",
 		inboxTitle: "Последние письма",
 		emptyInboxTitle: "Ящик ждёт писем",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Условия использования",
 		agents: "smails для ИИ-агентов",
 		language: "Язык",
+		skipToContent: "Перейти к содержимому",
+		mainNav: "Основная навигация",
+		footerNav: "Нижняя навигация",
 		copyright: "Чистый ящик, чистый цифровой след.",
 	},
 	common: {

@@ -117,13 +117,16 @@ Solid 系列包固定在精确版本上，升级前先看 `npm view <包名> dis
 - **不要给路由开 `links: pendingLinks`。** 它会给正在跳转的链接加 `data-pending` 属性，而 `global.css` 用 `[data-pending]` 隐藏首页的占位块，链接会跟着消失。真要开，先把占位块的属性改名。
 - 页面里的写操作（生成、更换、删除地址，`app/utils/inbox.ts`）用 solid-js 自己的 `action`，不用路由的 `formAction` / `useAction`：后两者是给 `<form>` 用的，`useAction` 已经弃用，下个大版本删除。进行中的状态是 action 里的一次 `createOptimistic` 写入，action 结束（成功或失败）时自动复原；失败在调用处 `catch`。`await` 之后要先 `yield` 一下再写信号，写入才算在这次 action 里（见 `action` 的类型注释）。
 - 样式用 `{...stylex.attrs(styles.name)}`，不是 `stylex.props`；Solid 2 没有 `className`。
-- 设计变量在 `app/ui/tokens.stylex.ts`，组件里不写死颜色、间距、圆角。
+- 设计变量在 `app/ui/tokens.stylex.ts`，组件里不写死颜色、间距、圆角、控件高度（`control`）。颜色按 WCAG AA 定：文字 4.5:1，焦点环、输入框边框这类“找到控件靠它”的线条 3:1，浅色和深色都要满足。焦点环用 `color.focus`，输入框边框用 `color.field`，表示成功的文字用 `color.liveText`；`accent` 只做点缀，在浅色底上不到 3:1，不拿它当线条或文字。
 - 字体全站统一：只有 `font.body` 这一套系统字体，不给个别元素（邮箱地址、代码、数字）另配等宽或其他字体。字体栈里不点名中日韩字体，靠页面的 `lang` 让浏览器挑对应语言的字体。
-- `app/ui` 是组件库，按“库”的标准写：通用、不含业务、靠 props 和变体驱动。现有组件：`Button` / `ButtonLink`、`Icon`、`Badge`、`Card`、`CardLink`、`LinkList`、`TextLink`、`Dialog`、`ConfirmDialog`、`Select`、`TextField`、`Spinner`、`Skeleton`、`EmptyState`、`Dot`、`Avatar`、`Brand`，共用样式在 `base.ts`。
+- `app/ui` 是组件库，按“库”的标准写：通用、不含业务、靠 props 和变体驱动。现有组件：`Button` / `ButtonLink`、`Icon`、`Badge`、`Card`、`CardLink`、`LinkList`、`TextLink`、`Dialog`、`ConfirmDialog`、`Select`、`TextField`、`StatusMessage`、`Spinner`、`Skeleton`、`EmptyState`、`Dot`、`Avatar`、`Brand`，共用样式在 `base.ts`，两个对话框共用的模态行为在 `modal.ts`。
   - 库里不放 `Stack`、`Row`、`Text` 这种把 CSS 包成 props 的通用包装。布局写在业务组件里（`app/components`、`app/routes`），直接引用设计变量。
   - 页面骨架用 `app/components/page.tsx` 里的 `Page`、`PageIntro`、`Columns`、`Aside`、`Section`、`Rows` / `Row`；内容宽度和左右留白来自 `frame` 变量，页眉、页脚也用它。
   - 包原生元素的组件透传原生属性，不接受 `class` / `style`；调用处调布局只通过 `xstyle`。
-  - 无障碍写在组件里：图标是装饰（`aria-hidden`），只有图标的按钮必须给 `aria-label`。
+  - 无障碍写在组件里：图标是装饰（`aria-hidden`），只有图标的按钮必须给 `aria-label`。表示方向的图标（`back` / `forward`）在从右往左的语言里自动翻转。
+  - 正在进行的操作用 `Button` 的 `busy`（`aria-disabled`，还能聚焦），不用 `disabled`：按钮一禁用，按着它的键盘焦点就掉回页面开头。`disabled` 只用在条件不满足、真的不能点的时候，并且旁边要有文字说明原因。表单的提交按钮不因为没填完而禁用，交给浏览器的必填校验。
+  - 操作把按着的按钮换掉时（生成、删除地址），要把焦点交给换上来的按钮（`mailbox.tsx` 的 `focusReplacement`）。站内跳转后焦点放到新页面的 `h1` 上（`layout.tsx`）。
+  - 读屏器的播报区（`role="status"`）要先空着放在页面上，再往里写字；和文字一起插进来的播报区多数读屏器不读（`StatusMessage`、`Spinner`、`mailbox.tsx` 的播报区都是这样）。同一句话要再读一遍时，先清空再写回。
   - 新图标加进 `Icon.tsx` 的路径表（24 网格、2px 圆头线条），不引图标库。
   - 同样的外观第二次出现就抽成库组件；只用一次的不要提前放进库。
   - 每个组件上方用注释写清它是干什么的、什么时候用。

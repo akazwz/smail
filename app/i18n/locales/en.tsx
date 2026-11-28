@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Generate a temporary address to use for sign-ups and one-off verifications.",
 		generateAddress: "Generate address",
 		actionFailed: "That didn't work. Please try again.",
+		loadFailedTitle: "Couldn't load your inbox",
+		loadFailedDescription: "Check your connection and try again.",
+		newEmails: "New emails: {count}",
 		inboxTitle: "Latest emails",
 		emptyInboxTitle: "Your inbox is waiting",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Terms of Use",
 		agents: "smails for AI agents",
 		language: "Language",
+		skipToContent: "Skip to content",
+		mainNav: "Main",
+		footerNav: "Footer",
 		copyright: "Clean inbox, clean identity.",
 	},
 	common: {

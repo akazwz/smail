@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Genera un indirizzo temporaneo da usare per registrazioni e verifiche occasionali.",
 		generateAddress: "Genera indirizzo",
 		actionFailed: "Non è andata a buon fine. Riprova.",
+		loadFailedTitle: "Impossibile caricare la casella di posta",
+		loadFailedDescription: "Controlla la connessione e riprova.",
+		newEmails: "Nuove email: {count}",
 		inboxTitle: "Ultime email",
 		emptyInboxTitle: "La tua casella è in attesa",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Termini di utilizzo",
 		agents: "smails per agenti IA",
 		language: "Lingua",
+		skipToContent: "Vai al contenuto",
+		mainNav: "Principale",
+		footerNav: "Piè di pagina",
 		copyright: "Casella pulita, identità pulita.",
 	},
 	common: {

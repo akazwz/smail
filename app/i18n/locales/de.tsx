@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Generiere eine temporäre Adresse für Registrierungen und einmalige Verifizierungen.",
 		generateAddress: "Adresse generieren",
 		actionFailed: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+		loadFailedTitle: "Posteingang konnte nicht geladen werden",
+		loadFailedDescription: "Prüf deine Verbindung und versuch es noch einmal.",
+		newEmails: "Neue E-Mails: {count}",
 		inboxTitle: "Neueste E-Mails",
 		emptyInboxTitle: "Dein Posteingang wartet",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Nutzungsbedingungen",
 		agents: "smails für KI-Agenten",
 		language: "Sprache",
+		skipToContent: "Zum Inhalt springen",
+		mainNav: "Hauptmenü",
+		footerNav: "Fußzeile",
 		copyright: "Sauberes Postfach, geschützte Identität.",
 	},
 	common: {

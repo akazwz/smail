@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import * as stylex from "@stylexjs/stylex";
 
 const paths = {
 	copy: () => (
@@ -16,7 +17,6 @@ const paths = {
 			<path d="M8 16H3v5" />
 		</>
 	),
-	// 垃圾桶：它所在的东西会消失。
 	// 两条交叉的箭头：换一个。和 refresh（原地刷新）区分开。
 	shuffle: () => (
 		<>
@@ -27,6 +27,7 @@ const paths = {
 			<path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
 		</>
 	),
+	// 垃圾桶：它所在的东西会消失。
 	trash: () => (
 		<>
 			<path d="M3 6h18" />
@@ -40,6 +41,7 @@ const paths = {
 			<path d="M12 5v14" />
 		</>
 	),
+	// 指向“前”“后”的箭头。从右往左的语言里会左右翻转，见 MIRRORED。
 	back: () => <path d="m15 18-6-6 6-6" />,
 	forward: () => <path d="m9 18 6-6-6-6" />,
 	close: () => (
@@ -71,6 +73,13 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
+// 方向跟着文字走的图标：阿拉伯语、乌尔都语这类从右往左的页面里，“前往”指向左边。
+const MIRRORED: ReadonlySet<IconName> = new Set(["back", "forward"]);
+
+const styles = stylex.create({
+	mirrored: { transform: { default: null, ":dir(rtl)": "scaleX(-1)" } },
+});
+
 // 装饰性的线性图标；可访问名称由包着它的控件提供。
 export function Icon(props: { name: IconName; size?: number }) {
 	return (
@@ -84,6 +93,7 @@ export function Icon(props: { name: IconName; size?: number }) {
 			stroke-width="2"
 			stroke-linecap="round"
 			stroke-linejoin="round"
+			{...stylex.attrs(MIRRORED.has(props.name) && styles.mirrored)}
 		>
 			{paths[props.name]()}
 		</svg>

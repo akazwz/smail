@@ -6,6 +6,20 @@ import { color, frame, space, text } from "#/ui/tokens.stylex.ts";
 
 const STACKED = "@media (max-width: 900px)";
 
+// 页面主标题（h1）的样子。PageIntro 用它，Markdown 页的标题也用它（见 markdown.tsx）。
+export const pageTitle = stylex.create({
+	title: {
+		margin: 0,
+		fontSize: text.display,
+		fontWeight: 750,
+		letterSpacing: "-0.035em",
+		lineHeight: 1.08,
+		textWrap: "balance",
+		wordBreak: "keep-all",
+		overflowWrap: "anywhere",
+	},
+});
+
 const styles = stylex.create({
 	// minmax(0, 1fr)：里面有不换行的长文字时，列也不会被撑出屏幕。
 	page: {
@@ -19,16 +33,6 @@ const styles = stylex.create({
 		paddingInline: frame.gutter,
 	},
 	intro: { display: "grid", gap: space.lg, maxWidth: "48rem" },
-	title: {
-		margin: 0,
-		fontSize: text.display,
-		fontWeight: 750,
-		letterSpacing: "-0.035em",
-		lineHeight: 1.08,
-		textWrap: "balance",
-		wordBreak: "keep-all",
-		overflowWrap: "anywhere",
-	},
 	lead: {
 		margin: 0,
 		maxWidth: "36rem",
@@ -120,7 +124,7 @@ export function PageIntro(props: {
 }) {
 	return (
 		<header {...stylex.attrs(styles.intro)}>
-			<h1 {...stylex.attrs(styles.title)}>{props.title}</h1>
+			<h1 {...stylex.attrs(pageTitle.title)}>{props.title}</h1>
 			<Show when={props.lead}>
 				<p {...stylex.attrs(styles.lead)}>{props.lead}</p>
 			</Show>

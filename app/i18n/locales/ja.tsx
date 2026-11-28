@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"会員登録や一度きりの認証に使える一時アドレスを生成しましょう。",
 		generateAddress: "アドレスを生成",
 		actionFailed: "うまくいきませんでした。もう一度お試しください。",
+		loadFailedTitle: "受信箱を読み込めませんでした",
+		loadFailedDescription: "接続を確認して、もう一度お試しください。",
+		newEmails: "新着メール：{count} 件",
 		inboxTitle: "最新のメール",
 		emptyInboxTitle: "受信箱の準備ができました",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "利用規約",
 		agents: "smails：AI エージェント向けメール",
 		language: "言語",
+		skipToContent: "本文へスキップ",
+		mainNav: "メイン",
+		footerNav: "フッター",
 		copyright: "受信箱をクリーンに、アイデンティティもクリーンに。",
 	},
 	common: {

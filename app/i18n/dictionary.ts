@@ -30,6 +30,11 @@ export interface Dictionary {
 		generateAddress: string;
 		// 生成、更换、删除地址或刷新没成功时的提示。
 		actionFailed: string;
+		// 收件箱一次都没取到（不等于没有地址）。
+		loadFailedTitle: string;
+		loadFailedDescription: string;
+		// 只给读屏器播报。模板：{count} 是这次新到的封数。
+		newEmails: string;
 		inboxTitle: string;
 		emptyInboxTitle: string;
 		emptyInboxDescription: string;
@@ -58,6 +63,11 @@ export interface Dictionary {
 		terms: string;
 		agents: string;
 		language: string;
+		// 键盘用户跳过页眉、直接到正文的链接，按 Tab 才出现。
+		skipToContent: string;
+		// 页眉、页脚两组导航的名称，只给读屏器。
+		mainNav: string;
+		footerNav: string;
 		copyright: string;
 	};
 	common: { close: string; cancel: string };

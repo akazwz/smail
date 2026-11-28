@@ -26,6 +26,9 @@ export const dictionary: Dictionary = {
 			"Genera una dirección temporal para registros y verificaciones puntuales.",
 		generateAddress: "Generar dirección",
 		actionFailed: "No se pudo completar. Inténtalo de nuevo.",
+		loadFailedTitle: "No se pudo cargar tu bandeja de entrada",
+		loadFailedDescription: "Revisa tu conexión e inténtalo de nuevo.",
+		newEmails: "Correos nuevos: {count}",
 		inboxTitle: "Últimos correos",
 		emptyInboxTitle: "Tu bandeja de entrada te espera",
 		emptyInboxDescription:
@@ -68,6 +71,9 @@ export const dictionary: Dictionary = {
 		terms: "Términos de uso",
 		agents: "smails para agentes de IA",
 		language: "Idioma",
+		skipToContent: "Saltar al contenido",
+		mainNav: "Principal",
+		footerNav: "Pie de página",
 		copyright: "Bandeja limpia, identidad limpia.",
 	},
 	common: {
