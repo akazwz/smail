@@ -17,7 +17,14 @@ if (typeof window !== "undefined") {
 		} catch {
 			// 存不了就不记，照样刷新一次
 		}
-		window.location.reload();
+		// 失败的结果可能已经进了浏览器缓存（见 document.tsx 的自救脚本），刷新前先绕过缓存重新取。
+		// 旧页面要的文件本来就没有了，取不到也照样刷新。
+		const links = document.querySelectorAll<HTMLLinkElement>(
+			'link[href^="/assets/"]',
+		);
+		void Promise.allSettled(
+			[...links].map((link) => fetch(link.href, { cache: "reload" })),
+		).then(() => window.location.reload());
 	});
 }
 
