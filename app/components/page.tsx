@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import * as stylex from "@stylexjs/stylex";
 import { Show } from "solid-js";
 
-import { color, frame, space, text } from "#/ui/tokens.stylex.ts";
+import { color, frame, space, text, weight } from "#/ui/tokens.stylex.ts";
 
 const STACKED = "@media (max-width: 900px)";
 
@@ -11,9 +11,9 @@ export const pageTitle = stylex.create({
 	title: {
 		margin: 0,
 		fontSize: text.display,
-		fontWeight: 750,
-		letterSpacing: "-0.035em",
-		lineHeight: 1.08,
+		fontWeight: weight.semibold,
+		letterSpacing: "-0.03em",
+		lineHeight: 1.12,
 		textWrap: "balance",
 		wordBreak: "keep-all",
 		overflowWrap: "anywhere",
@@ -29,7 +29,8 @@ const styles = stylex.create({
 		width: "100%",
 		maxWidth: frame.width,
 		marginInline: "auto",
-		paddingBlock: space.section,
+		paddingBlockStart: space.xxl,
+		paddingBlockEnd: space.section,
 		paddingInline: frame.gutter,
 	},
 	intro: { display: "grid", gap: space.lg, maxWidth: "48rem" },
@@ -59,7 +60,7 @@ const styles = stylex.create({
 	// 正文保持适合阅读的行宽，侧栏固定宽度，多出来的空间留在两者之间。
 	article: {
 		gridTemplateColumns: {
-			default: "minmax(0, 44rem) minmax(0, 20rem)",
+			default: "minmax(0, 40rem) minmax(0, 16rem)",
 			[STACKED]: "minmax(0, 1fr)",
 		},
 		justifyContent: "space-between",
@@ -77,20 +78,16 @@ const styles = stylex.create({
 		alignContent: "start",
 		gap: space.lg,
 	},
-	// 行式区块：左边标题、右边内容，每一行上方一条细线。
+	// 行式区块：左边标题、右边内容。
 	row: {
 		display: "grid",
 		gridTemplateColumns: {
-			default: "minmax(0, 20rem) minmax(0, 1fr)",
+			default: "minmax(0, 16rem) minmax(0, 1fr)",
 			[STACKED]: "minmax(0, 1fr)",
 		},
 		alignItems: "start",
 		columnGap: space.xxl,
 		rowGap: space.lg,
-		paddingBlock: space.xxl,
-		borderBlockStartWidth: "1px",
-		borderBlockStartStyle: "solid",
-		borderBlockStartColor: color.border,
 	},
 	rowBody: {
 		display: "grid",
@@ -100,7 +97,7 @@ const styles = stylex.create({
 	sectionTitle: {
 		margin: 0,
 		fontSize: text.xl,
-		fontWeight: 700,
+		fontWeight: weight.semibold,
 		letterSpacing: "-0.02em",
 		lineHeight: 1.25,
 		textWrap: "balance",
@@ -108,7 +105,16 @@ const styles = stylex.create({
 		overflowWrap: "anywhere",
 	},
 	// 侧栏里的区块：标题和正文一样大，只靠字重区分。
-	sectionTitleCompact: { fontSize: text.md, letterSpacing: 0, lineHeight: 1.4 },
+	sectionTitleCompact: {
+		fontSize: text.md,
+		letterSpacing: 0,
+		lineHeight: 1.4,
+	},
+	rows: {
+		display: "grid",
+		gridTemplateColumns: "minmax(0, 1fr)",
+		gap: space.section,
+	},
 });
 
 // 页面主体：统一的内容宽度和上下留白，直接子元素是一个个大区块。
@@ -172,9 +178,9 @@ export function Section(props: {
 	);
 }
 
-// 一组连续的行式区块：行与行之间不再留区块间距。
+// 一组连续的行式区块，靠留白分开。
 export function Rows(props: { children: JSX.Element }) {
-	return <div>{props.children}</div>;
+	return <div {...stylex.attrs(styles.rows)}>{props.children}</div>;
 }
 
 // 行式区块：左边一栏放标题，右边放内容。放在 <Rows> 里。

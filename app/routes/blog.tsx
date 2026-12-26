@@ -27,8 +27,8 @@ const styles = stylex.create({
 	// 一行能放几张放几张。
 	posts: {
 		display: "grid",
-		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 19rem), 1fr))",
-		gap: space.xl,
+		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 18rem), 1fr))",
+		gap: space.lg,
 		margin: 0,
 		padding: 0,
 		listStyleType: "none",
@@ -39,7 +39,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: space.sm,
 	},
-	summary: { margin: 0, color: color.subtle, fontSize: text.sm },
+	summary: { margin: 0, color: color.muted, fontSize: text.sm },
 });
 
 export function getBlogPostMetaTitle(
@@ -151,7 +151,7 @@ export function BlogListView(props: { page: number }) {
 							{(pageNumber) => (
 								<ButtonLink
 									size="sm"
-									variant={isCurrentPage(pageNumber) ? "solid" : "outline"}
+									variant={isCurrentPage(pageNumber) ? "solid" : "soft"}
 									href={toLocalePath(getBlogPagePath(pageNumber), locale())}
 									aria-current={isCurrentPage(pageNumber) ? "page" : undefined}
 								>

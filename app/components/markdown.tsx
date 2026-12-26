@@ -5,13 +5,20 @@ import { pageTitle } from "#/components/page.tsx";
 import { type Locale, toLocalePath } from "#/i18n/config.ts";
 import type { MarkdownNode } from "#/types/markdown.ts";
 import { base } from "#/ui/base.ts";
-import { color, radius, space, text } from "#/ui/tokens.stylex.ts";
+import {
+	color,
+	media,
+	radius,
+	space,
+	text,
+	weight,
+} from "#/ui/tokens.stylex.ts";
 import { useLocale } from "#/utils/locale.ts";
 
 const styles = stylex.create({
 	root: {
 		color: color.text,
-		fontSize: text.lg,
+		fontSize: "1rem",
 		lineHeight: 1.75,
 		overflowWrap: "break-word",
 	},
@@ -23,8 +30,8 @@ const styles = stylex.create({
 		marginBlockStart: { default: space.xxl, ":first-child": 0 },
 		marginBlockEnd: space.sm,
 		fontSize: text.xl,
-		fontWeight: 700,
-		letterSpacing: "-0.02em",
+		fontWeight: weight.semibold,
+		letterSpacing: "-0.015em",
 		lineHeight: 1.3,
 		wordBreak: "keep-all",
 		overflowWrap: "anywhere",
@@ -50,11 +57,14 @@ const styles = stylex.create({
 		color: color.text,
 		textDecoration: "underline",
 		// 下划线是正文里分辨链接的主要线索，要看得清。
-		textDecorationColor: { default: color.muted, ":hover": "currentColor" },
+		textDecorationColor: {
+			default: color.muted,
+			":hover": { default: null, [media.hover]: "currentColor" },
+		},
 		textDecorationThickness: "1px",
 		textUnderlineOffset: "0.2em",
 	},
-	strong: { color: color.text, fontWeight: 600 },
+	strong: { color: color.text, fontWeight: weight.semibold },
 });
 
 function renderNodes(nodes: MarkdownNode[], locale: Locale): JSX.Element {

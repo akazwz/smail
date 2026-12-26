@@ -20,16 +20,16 @@ import { Skeleton } from "#/ui/Skeleton.tsx";
 import {
 	color,
 	control,
+	media,
 	radius,
-	shadow,
 	space,
 	text,
+	weight,
 } from "#/ui/tokens.stylex.ts";
 import type { InboxController } from "#/utils/inbox.ts";
 import { useLocale } from "#/utils/locale.ts";
 import { fillTemplate } from "#/utils/template.ts";
 
-const NARROW = "@media (max-width: 640px)";
 // 这个宽度以下，地址独占一行，按钮在它下面。用屏幕宽度来定，不看内容有多长：
 // 这样没有地址、占位、有地址三种状态下一定是同一种排法。
 const STACKED = "@media (max-width: 720px)";
@@ -37,22 +37,21 @@ const STACKED = "@media (max-width: 720px)";
 const spin = stylex.keyframes({ to: { transform: "rotate(360deg)" } });
 
 const styles = stylex.create({
-	// 整个邮箱是一个“窗口”：上面是地址栏，下面是收件箱。
+	// 整个邮箱是一个“窗口”：深一档的外框里，上面是地址栏，下面是收件箱。
 	window: {
 		width: "100%",
-		maxWidth: "54rem",
-		marginInline: "auto",
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: color.border,
-		borderRadius: radius.lg,
-		backgroundColor: color.raised,
-		boxShadow: shadow.floating,
-		overflow: "clip",
+		padding: space.inset,
+		borderRadius: radius.panel,
+		backgroundColor: color.surface,
 		textAlign: "start",
 	},
-	// 收件箱那一块。只用来给提示条定位。
-	stage: { position: "relative" },
+	// 收件箱那一块：回到页面的底色，圆角和外框同心。也用来给提示条定位。
+	stage: {
+		position: "relative",
+		borderRadius: radius.row,
+		backgroundColor: color.bg,
+		overflow: "clip",
+	},
 	// 操作没成功时浮在收件箱顶上的一句话，紧挨着上面那排按钮。
 	// 浮在上面、不占位置：窗口的尺寸不能因为它变；也不放进会滚动的那一层，免得被滚走。
 	notice: {
@@ -67,7 +66,6 @@ const styles = stylex.create({
 		paddingInline: space.lg,
 		borderRadius: radius.full,
 		backgroundColor: color.text,
-		boxShadow: shadow.raised,
 		color: color.bg,
 		fontSize: text.sm,
 		lineHeight: 1.4,
@@ -79,25 +77,9 @@ const styles = stylex.create({
 		alignItems: "center",
 		columnGap: space.lg,
 		rowGap: space.md,
-		paddingBlock: space.lg,
-		paddingInline: { default: space.xl, [NARROW]: space.lg },
-		borderBlockEndWidth: "1px",
-		borderBlockEndStyle: "solid",
-		borderBlockEndColor: color.border,
-		backgroundColor: color.surface,
-	},
-	mark: {
-		display: { default: "grid", [STACKED]: "none" },
-		flexShrink: 0,
-		placeContent: "center",
-		width: "2.5rem",
-		height: "2.5rem",
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: color.border,
-		borderRadius: radius.full,
-		backgroundColor: color.raised,
-		color: color.muted,
+		paddingBlockStart: space.md,
+		paddingBlockEnd: space.xs,
+		paddingInline: space.md,
 	},
 	// 地址的位置：占满这一行剩下的宽度。它是一个尺寸容器，里面那一行的字号按它的宽度算。
 	slot: {
@@ -114,20 +96,21 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		minWidth: 0,
-		minHeight: "1.3em",
+		// 取整到像素：不取整时，空着的行和有字的行会差不到 1px，页面高度跟着差 1px。
+		minHeight: "round(up, 1.3em, 1px)",
 		fontSize: "clamp(0.8125rem, calc(100cqi / 19), 1.375rem)",
 	},
 	address: {
 		minWidth: 0,
 		margin: 0,
-		fontWeight: 600,
+		fontWeight: weight.semibold,
 		letterSpacing: "-0.01em",
 		lineHeight: 1.3,
 		// 早先生成的地址可能更长，实在放不下才折行。
 		overflowWrap: "anywhere",
 		userSelect: "all",
 	},
-	domain: { color: color.accentText },
+	domain: { color: color.muted },
 	placeholder: {
 		minWidth: 0,
 		margin: 0,
@@ -155,12 +138,9 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 		gap: space.md,
-		paddingBlock: space.sm,
-		paddingInlineStart: { default: space.xl, [NARROW]: space.lg },
-		paddingInlineEnd: { default: space.md, [NARROW]: space.sm },
-		borderBlockEndWidth: "1px",
-		borderBlockEndStyle: "solid",
-		borderBlockEndColor: color.border,
+		paddingBlock: space.xs,
+		paddingInlineStart: space.md,
+		paddingInlineEnd: space.xs,
 	},
 	// 最小高度等于右边的刷新按钮：没有地址时右边是空的，这一行也不变矮。
 	heading: {
@@ -176,9 +156,9 @@ const styles = stylex.create({
 		minWidth: 0,
 		margin: 0,
 		overflow: "hidden",
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
-		fontWeight: 600,
+		fontWeight: weight.medium,
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
@@ -191,7 +171,7 @@ const styles = stylex.create({
 	// 窄屏上把位置让给标题：时间是次要信息。
 	time: {
 		display: { default: "inline", "@media (max-width: 480px)": "none" },
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
 		fontVariantNumeric: "tabular-nums",
 		whiteSpace: "nowrap",
@@ -200,14 +180,14 @@ const styles = stylex.create({
 	body: {
 		display: "grid",
 		gridTemplateColumns: "minmax(0, 1fr)",
-		height: { default: "24rem", [NARROW]: "22rem" },
+		height: { default: "24rem", [media.narrow]: "22rem" },
 		overflowY: "auto",
 	},
 	still: { display: "grid" },
 	spinning: {
 		animationName: {
 			default: spin,
-			"@media (prefers-reduced-motion: reduce)": "none",
+			[media.reducedMotion]: "none",
 		},
 		animationDuration: "800ms",
 		animationIterationCount: "infinite",
@@ -344,11 +324,8 @@ export function Mailbox(props: {
 
 	return (
 		<>
-			<div {...stylex.attrs(styles.window)}>
+			<div {...stylex.attrs(base.forcedEdge, styles.window)}>
 				<div {...stylex.attrs(styles.bar)}>
-					<span aria-hidden="true" {...stylex.attrs(styles.mark)}>
-						<Icon name="mail" size={18} />
-					</span>
 					<div {...stylex.attrs(styles.slot)}>
 						<div {...stylex.attrs(styles.line)}>
 							<Show

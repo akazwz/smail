@@ -22,18 +22,18 @@
 	},
 	"dependencies": {
 		"@scaleway/random-name": "^6.0.2",
-		"postal-mime": "^4.2.1"
+		"postal-mime": "^4.3.0"
 	},
 	"devDependencies": {
-		"@cloudflare/vite-plugin": "2.0.0-rc.6",
-		"@types/node": "^26.6.11",
-		"cf": "1.0.0-rc.6",
-		"typescript": "^7.0.2",
-		"vite": "^8.4.0",
-		"wrangler": "^4.168.0"
+		"@cloudflare/vite-plugin": "2.2.3",
+		"@types/node": "^26.6.12",
+		"cf": "1.4.0",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.6",
+		"wrangler": "^4.177.0"
 	},
 	"engines": {
 		"node": ">=22.18"
 	},
-	"packageManager": "pnpm@12.10.1"
+	"packageManager": "pnpm@12.31.0"
 }

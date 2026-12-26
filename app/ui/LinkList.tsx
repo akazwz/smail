@@ -3,51 +3,68 @@ import { For } from "solid-js";
 
 import { base } from "./base.ts";
 import { Icon } from "./Icon.tsx";
-import { color, space, text } from "./tokens.stylex.ts";
+import {
+	color,
+	media,
+	motion,
+	radius,
+	space,
+	text,
+	weight,
+} from "./tokens.stylex.ts";
 
 const styles = stylex.create({
-	list: { margin: 0, padding: 0, listStyleType: "none" },
-	// 细线只画在条目之间；列表的上下由它所在的区块负责。
-	item: {
-		borderBlockStartWidth: { default: "1px", ":first-child": 0 },
-		borderBlockStartStyle: "solid",
-		borderBlockStartColor: color.border,
+	list: {
+		// 抵掉第一行和最后一行的内边距：文字和旁边、上面的标题对齐。
+		marginBlock: "-0.625rem",
+		marginInline: 0,
+		padding: 0,
+		listStyleType: "none",
 	},
 	link: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "space-between",
 		gap: space.lg,
-		paddingBlock: space.md,
-		color: { default: color.text, ":hover": color.accentText },
+		paddingBlock: "0.625rem",
+		paddingInline: space.md,
+		// 底色向两边多铺一点，文字仍然和上面的标题对齐。
+		marginInline: `calc(-1 * ${space.md})`,
+		borderRadius: radius.row,
+		backgroundColor: {
+			default: "transparent",
+			":active": color.active,
+			":hover:not(:active)": { default: null, [media.hover]: color.hover },
+		},
+		color: color.text,
 		textDecoration: "none",
-		transitionDuration: "120ms",
-		transitionProperty: "color",
+		transitionDuration: motion.quick,
+		transitionProperty: "background-color",
 	},
 	body: { display: "grid", gap: space.xxs, minWidth: 0 },
 	label: {
-		fontWeight: 600,
+		fontWeight: weight.medium,
 		lineHeight: 1.4,
 		wordBreak: "keep-all",
 		overflowWrap: "anywhere",
 	},
 	meta: {
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
 		fontVariantNumeric: "tabular-nums",
 	},
-	arrow: { display: "grid", flexShrink: 0, color: color.subtle },
+	arrow: { display: "grid", flexShrink: 0, color: color.muted },
 });
 
 type LinkListItem = { href: string; label: string; meta?: string };
 
-// 用细线分隔的一列链接：指南、相关文章这类“去别处看”的入口。
+// 一列整行可点的链接：指南、相关文章这类“去别处看”的入口。
 export function LinkList(props: { items: LinkListItem[] }) {
 	return (
 		<ul {...stylex.attrs(styles.list)}>
 			<For each={props.items} keyed={(item) => item.href}>
 				{(item) => (
-					<li {...stylex.attrs(styles.item)}>
+					<li>
 						<a
 							href={item().href}
 							{...stylex.attrs(styles.link, base.focusRing)}

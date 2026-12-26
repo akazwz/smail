@@ -14,14 +14,21 @@ import { base } from "#/ui/base.ts";
 import { Brand } from "#/ui/Brand.tsx";
 import { Select } from "#/ui/Select.tsx";
 import { TextLink } from "#/ui/TextLink.tsx";
-import { color, font, frame, radius, space, text } from "#/ui/tokens.stylex.ts";
+import {
+	color,
+	font,
+	frame,
+	media,
+	radius,
+	space,
+	text,
+	weight,
+} from "#/ui/tokens.stylex.ts";
 import { useLocale } from "#/utils/locale.ts";
 
 const LOCALE_OPTIONS = (
 	Object.entries(LOCALE_LABELS) as [Locale, string][]
 ).map(([value, label]) => ({ value, label }));
-
-const DARK = "@media (prefers-color-scheme: dark)";
 
 const styles = stylex.create({
 	root: {
@@ -29,12 +36,6 @@ const styles = stylex.create({
 		flexDirection: "column",
 		minHeight: "100dvh",
 		backgroundColor: color.bg,
-		// 页面最顶上一层很淡的橙色光晕，从视口上沿往下散开，页眉也在它里面。
-		backgroundImage: {
-			default: `radial-gradient(60rem 28rem at 50% 0, color-mix(in srgb, ${color.accent} 9%, transparent), transparent 72%)`,
-			[DARK]: `radial-gradient(60rem 28rem at 50% 0, color-mix(in srgb, ${color.accent} 13%, transparent), transparent 72%)`,
-		},
-		backgroundRepeat: "no-repeat",
 		color: color.text,
 		fontFamily: font.body,
 		fontSize: text.md,
@@ -48,17 +49,19 @@ const styles = stylex.create({
 		width: "100%",
 		maxWidth: frame.width,
 		marginInline: "auto",
-		paddingBlock: space.xl,
+		paddingBlock: space.lg,
 		paddingInline: frame.gutter,
 	},
 	home: {
+		display: "flex",
 		marginInlineEnd: "auto",
 		borderRadius: radius.xs,
 		textDecoration: "none",
 	},
 	// 手机上页眉只留标志和语言，导航在页脚。
 	nav: {
-		display: { default: "flex", "@media (max-width: 640px)": "none" },
+		fontSize: text.sm,
+		display: { default: "flex", [media.narrow]: "none" },
 		alignItems: "center",
 		gap: space.xl,
 	},
@@ -73,7 +76,7 @@ const styles = stylex.create({
 		borderRadius: radius.full,
 		backgroundColor: color.text,
 		color: color.bg,
-		fontWeight: 600,
+		fontWeight: weight.medium,
 		textDecoration: "none",
 		transform: { default: "translateY(-200%)", ":focus": "none" },
 	},
@@ -97,10 +100,7 @@ const styles = stylex.create({
 		columnGap: space.xl,
 		rowGap: space.md,
 		paddingBlock: space.xl,
-		borderBlockStartWidth: "1px",
-		borderBlockStartStyle: "solid",
-		borderBlockStartColor: color.border,
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
 	},
 	copyright: { margin: 0 },
@@ -225,20 +225,12 @@ export default function Layout(props: ParentProps) {
 					>
 						<For each={footerItems} keyed={(item) => item.path}>
 							{(item) => (
-								<TextLink
-									tone="subtle"
-									href={localizeLink(item().path)}
-									xstyle={styles.hit}
-								>
+								<TextLink href={localizeLink(item().path)} xstyle={styles.hit}>
 									{item().label}
 								</TextLink>
 							)}
 						</For>
-						<TextLink
-							tone="subtle"
-							href="https://smails.dev"
-							xstyle={styles.hit}
-						>
+						<TextLink href="https://smails.dev" xstyle={styles.hit}>
 							{copy.agents}
 						</TextLink>
 					</nav>

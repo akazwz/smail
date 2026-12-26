@@ -72,6 +72,8 @@ export async function receiveEmail(
 
 	try {
 		// 发件人名和主题都可能没有；D1 不接受 undefined。
+		// From 写得有歧义时（名字里又有一个地址，如 `a@b.com <c@d.com>`），解析出来的地址是空字符串，
+		// 这时和没有 From 一样，用信封上的发件地址。
 		await env.D1.prepare(
 			"INSERT INTO emails (id, to_address, from_name, from_address, subject, time) VALUES (?, ?, ?, ?, ?, ?)",
 		)
@@ -79,7 +81,7 @@ export async function receiveEmail(
 				id,
 				normalizeAddress(msg.to),
 				parsed.from?.name ?? "",
-				parsed.from?.address ?? msg.from,
+				parsed.from?.address || msg.from,
 				parsed.subject ?? "",
 				Date.now(),
 			)

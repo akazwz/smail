@@ -22,10 +22,10 @@ export function notFoundPage(
 <script>(function(){var m=/^\\/(${prefixes.join("|")})(?:\\/|$)/.exec(location.pathname);location.replace(m?"/"+m[1]:"/")})()</script>
 <style>
 :root{color-scheme:light dark}
-body{display:grid;min-height:100dvh;margin:0;place-content:center;justify-items:center;gap:1rem;background:#faf9f6;color:#16150f;font-family:system-ui,-apple-system,sans-serif}
+body{display:grid;min-height:100dvh;margin:0;place-content:center;justify-items:center;gap:1rem;background:#fff;color:#191919;font-family:system-ui,-apple-system,sans-serif}
 h1{margin:0;font-size:3rem;letter-spacing:-0.04em}
 a{color:inherit}
-@media (prefers-color-scheme:dark){body{background:#0e0e0d;color:#f2f1ec}}
+@media (prefers-color-scheme:dark){body{background:#161616;color:#ededed}}
 </style>
 </head>
 <body>

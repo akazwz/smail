@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 import { createSignal, onSettled } from "solid-js";
 
 import { base } from "./base.ts";
-import { color, radius } from "./tokens.stylex.ts";
+import { color, media, radius } from "./tokens.stylex.ts";
 
 const spin = stylex.keyframes({ to: { transform: "rotate(360deg)" } });
 
@@ -14,12 +14,12 @@ const styles = stylex.create({
 		height: "1.25rem",
 		borderWidth: "2px",
 		borderStyle: "solid",
-		borderColor: color.border,
+		borderColor: color.active,
 		borderBlockStartColor: color.text,
 		borderRadius: radius.full,
 		animationDuration: {
 			default: "700ms",
-			"@media (prefers-reduced-motion: reduce)": "2400ms",
+			[media.reducedMotion]: "2400ms",
 		},
 		animationIterationCount: "infinite",
 		animationName: spin,

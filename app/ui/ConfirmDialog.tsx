@@ -5,12 +5,17 @@ import { createUniqueId } from "solid-js";
 import { base } from "./base.ts";
 import { Button } from "./Button.tsx";
 import { useModal } from "./modal.ts";
-import { color, space, text } from "./tokens.stylex.ts";
+import { color, space, text, weight } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
 	dialog: { width: "min(26rem, calc(100vw - 2rem))" },
 	body: { display: "grid", gap: space.md, padding: space.xl },
-	title: { margin: 0, fontSize: text.lg, fontWeight: 600, lineHeight: 1.4 },
+	title: {
+		margin: 0,
+		fontSize: text.lg,
+		fontWeight: weight.semibold,
+		lineHeight: 1.4,
+	},
 	description: {
 		margin: 0,
 		color: color.muted,
@@ -55,7 +60,7 @@ export function ConfirmDialog(props: {
 			onPointerDown={modal.onPointerDown}
 			onClick={modal.onClick}
 			onClose={modal.onClose}
-			{...stylex.attrs(base.dialog, styles.dialog)}
+			{...stylex.attrs(base.forcedEdge, base.dialog, styles.dialog)}
 		>
 			<div {...stylex.attrs(styles.body)}>
 				<h2 id={titleId} {...stylex.attrs(styles.title)}>
@@ -65,7 +70,7 @@ export function ConfirmDialog(props: {
 					{props.children}
 				</p>
 				<div {...stylex.attrs(styles.actions)}>
-					<Button variant="outline" size="sm" onClick={() => props.onCancel()}>
+					<Button variant="soft" size="sm" onClick={() => props.onCancel()}>
 						{props.cancelLabel}
 					</Button>
 					<Button

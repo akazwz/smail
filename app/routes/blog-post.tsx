@@ -43,7 +43,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		columnGap: space.lg,
 		rowGap: space.xs,
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
 		fontVariantNumeric: "tabular-nums",
 	},

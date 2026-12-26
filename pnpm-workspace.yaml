@@ -5,13 +5,14 @@ allowBuilds:
   esbuild: true
   workerd: true
   sharp: false
-minimumReleaseAgeExclude:
-  - "@cloudflare/build-output-utils@1.0.0-rc.5"
-  - "@cloudflare/config@1.0.0-rc.5"
-  - "@cloudflare/runtime-types@0.1.35"
-  - "@cloudflare/vite-plugin@2.0.0-rc.6"
-  - miniflare@5.20261127.0-beta
-peerDependencyRules:
-  allowedVersions:
-    # @stylexjs/unplugin 声明的 peer 依赖还是 unplugin ^2，实测换成 3 生成的样式完全相同。
-    "@stylexjs/unplugin>unplugin": "3"
+overrides:
+  # @stylexjs/unplugin 声明的 peer 依赖还是 unplugin ^2，实测换成 3 生成的样式完全相同。
+  "@stylexjs/unplugin>unplugin:peer": "^2.3.11 || ^3.0.0"
+# 这几个包自带给编码智能体用的 skills；批准了会往仓库里写文件，直接读 node_modules 里的就行。
+permissions:
+  "@solidjs/diagnostics":
+    skills: false
+  "@solidjs/web":
+    skills: false
+  solid-js:
+    skills: false

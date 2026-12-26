@@ -3,28 +3,34 @@ import { For } from "solid-js";
 
 import { base } from "./base.ts";
 import { Icon, type IconName } from "./Icon.tsx";
-import { color, radius, space } from "./tokens.stylex.ts";
+import { color, control, media, radius, space, text } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
 	root: {
 		position: "relative",
 		display: "inline-flex",
 		alignItems: "center",
-		color: { default: color.muted, ":hover": color.text },
+		color: color.text,
+		fontSize: text.sm,
 	},
 	// 图标叠在选择框里面的左侧，自己不接收点击：点图标就是点选择框，焦点环也把它一起圈住。
 	icon: {
 		position: "absolute",
-		insetInlineStart: space.xs,
+		insetInlineStart: space.md,
 		display: "grid",
 		pointerEvents: "none",
 	},
 	select: {
-		paddingBlock: space.xs,
-		paddingInline: space.xxs,
+		minHeight: control.sm,
+		paddingBlock: 0,
+		paddingInline: space.md,
 		borderWidth: 0,
-		borderRadius: radius.xs,
-		backgroundColor: "transparent",
+		borderRadius: radius.full,
+		backgroundColor: {
+			default: "transparent",
+			":active": color.active,
+			":hover:not(:active)": { default: null, [media.hover]: color.hover },
+		},
 		color: "inherit",
 		fontFamily: "inherit",
 		fontSize: "inherit",
@@ -33,7 +39,7 @@ const styles = stylex.create({
 		cursor: "pointer",
 	},
 	// 给图标让出位置：图标 1rem，加上它两边的空隙。
-	withIcon: { paddingInlineStart: "1.625rem" },
+	withIcon: { paddingInlineStart: "2.25rem" },
 });
 
 // 原生下拉选择框，前面可带一个图标。键盘、读屏、手机上的选择面板都由浏览器负责。

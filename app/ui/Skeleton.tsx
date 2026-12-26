@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex";
 
-import { color, radius } from "./tokens.stylex.ts";
+import { color, media, radius } from "./tokens.stylex.ts";
 
 const pulse = stylex.keyframes({ "50%": { opacity: 0.55 } });
 
@@ -11,11 +11,11 @@ const styles = stylex.create({
 		maxWidth: "100%",
 		height: "0.75em",
 		borderRadius: radius.xs,
-		backgroundColor: color.border,
+		backgroundColor: color.active,
 		verticalAlign: "middle",
 		animationName: {
 			default: pulse,
-			"@media (prefers-reduced-motion: reduce)": "none",
+			[media.reducedMotion]: "none",
 		},
 		animationDuration: "1.6s",
 		animationIterationCount: "infinite",

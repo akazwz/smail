@@ -9,13 +9,18 @@ import { Card } from "#/ui/Card.tsx";
 import { Icon } from "#/ui/Icon.tsx";
 import { StatusMessage } from "#/ui/StatusMessage.tsx";
 import { TextField } from "#/ui/TextField.tsx";
-import { space, text } from "#/ui/tokens.stylex.ts";
+import { space, text, weight } from "#/ui/tokens.stylex.ts";
 import { useLocale } from "#/utils/locale.ts";
 import { CONTACT_MAX_LENGTH, MESSAGE_MAX_LENGTH } from "#contract";
 
 const styles = stylex.create({
 	form: { display: "grid", gap: space.lg },
-	title: { margin: 0, fontSize: text.lg, fontWeight: 600, lineHeight: 1.4 },
+	title: {
+		margin: 0,
+		fontSize: text.lg,
+		fontWeight: weight.semibold,
+		lineHeight: 1.4,
+	},
 	footer: {
 		display: "flex",
 		flexWrap: "wrap",
