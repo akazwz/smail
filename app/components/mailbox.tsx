@@ -113,7 +113,7 @@ const styles = stylex.create({
 	sideAway: { display: { default: "flex", [media.stacked]: "none" } },
 	paneAway: { display: { default: "grid", [media.stacked]: "none" } },
 
-	// 地址是这一页的标题，直接放在页面上。复制紧跟着它，更换和删除在另一头，不容易点错。
+	// 地址是这一页的标题，直接放在页面上。针对它的三个操作紧跟在后面。
 	// 窄屏上地址独占一行，按钮在下面。
 	bar: {
 		display: "flex",
@@ -171,9 +171,8 @@ const styles = stylex.create({
 		gap: space.xs,
 		minHeight: control.sm,
 	},
-	copy: { marginInlineEnd: "auto" },
 	ghostAddress: { width: "13em", maxWidth: "100%", height: "0.8em" },
-	ghostCopy: { width: "5.25rem", height: control.sm, marginInlineEnd: "auto" },
+	ghostCopy: { width: "5.25rem", height: control.sm },
 	ghostIcon: { width: control.sm, height: control.sm },
 	toolbar: {
 		display: "flex",
@@ -464,7 +463,6 @@ export function Mailbox(props: {
 											copyButton = node;
 										}}
 										size="sm"
-										xstyle={styles.copy}
 										onClick={() => copyAddress(current())}
 									>
 										<Icon name={copied() ? "check" : "copy"} size={14} />
