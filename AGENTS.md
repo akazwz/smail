@@ -50,7 +50,7 @@ Worker（`worker/`）：
 - 会话：签名 cookie（`__session`），数据就在 cookie 里，不使用 KV，也不占 D1。格式与早期 React Router 版本兼容，不要改。
 - 地址长期有效：只有用户主动更换或删除时才会变，服务端不做过期轮换；cookie 有效期 400 天，每 7 天续一次。
 - 地址和邮件默认长期保留，但不做保证（维护、故障或清理时可能被删）。界面和文案里不出现“24 小时”这类固定期限的说法，也不要写成“永久”。
-- 收信（`worker/src/mail.ts`）：先写 R2 再写 D1；单封原文超过 5 MB 时只存正文、不存附件。
+- 收信（`worker/src/mail.ts`）：先写 R2 再写 D1；单封原文超过 5 MB 时只存正文、不存附件。From 写得有歧义时解析出来的地址是空字符串，用信封上的发件地址。
 - 地址不分大小写：本站地址只有一种写法，全小写（`worker/src/address.ts` 的 `normalizeAddress`）。收信入库、读会话、正文权限校验、推送的 tag、恢复链接都先过它，查询按统一写法精确匹配（走 `to_address` 的索引）。不要在 SQL 里改用 `COLLATE NOCASE` 或 `lower()`：现有索引用不上，会全表扫描。只统一地址，token、cookie 签名这类凭证不转大小写。
 - 新邮件推送：一个 Durable Object（`InboxHub`，`worker/src/inbox-hub.ts`）给所有在线访客共用，用 WebSocket Hibernation，按地址给连接打 tag。浏览器连 `/api/inbox/live`（Worker 入口校验同源和会话后转给它）；`email` 入口存好邮件后调用它的 `notify`。它只推“有新邮件”的信号，不存数据、不推内容，浏览器收到后仍然走 `GET /api/inbox`。
 - 连接状态：收件箱标题旁有一个小圆点（绿色＝连着，灰色＝断了正在重连，悬停有文字），状态来自 `app/utils/live-inbox.ts` 的 `useLiveInbox`。这条连接只在地址变了时才重建——收件箱刷新不能让它重连，否则重连空档里到的信收不到通知。连不上时会重新取一次收件箱对账（一轮断线只对一次）：地址要是已经不在会话里了，页面跟着变成没有地址，也就不再空连。重连的间隔带随机量。
@@ -101,7 +101,7 @@ TypeScript 配置：根目录的 `tsconfig.json` 只是入口，引用 `tsconfig
 - `pnpm run recover <地址> [--days N] [--send-to <邮箱>] [--dry-run]` / `pnpm run revoke <链接 ID 或地址>`：签发 / 作废地址恢复链接（线上的库）。签发前会列出这个地址收过几封信，确认后才写入。不带 `--send-to` 时链接只打印这一次；带了就显示整封信、确认后签发并发出，链接不在终端出现，发送失败时这条链接立即作废。`--dry-run` 只预览信件并让 `cf` 校验发信参数，不写库、不发信。
 - `pnpm run migrate` / `pnpm run migrate:local`：对远端 / 本地的 D1 执行迁移。本地的库在 `worker/.cloudflare/state`，和 `pnpm run dev` 用的是同一份。
 
-Worker 的配置在 `worker/cloudflare.config.ts`（Cloudflare 新的带类型配置，配套 `cf` 命令行，目前是候选版本。Vite 插件要用 `@cloudflare/vite-plugin` 2.x：1.x 不支持这份配置，构建出来是旧的 Wrangler 格式，`cf deploy --prebuilt` 用不了）。仓库里没有 `wrangler.jsonc`，`wrangler` 的命令读不到这份配置，统一用 `cf`。新配置里没有“静态目录”这个字段：静态文件就是 Worker 这个 Vite 项目的 `publicDir`。
+Worker 的配置在 `worker/cloudflare.config.ts`（Cloudflare 新的带类型配置，配套 `cf` 命令行。Vite 插件要用 `@cloudflare/vite-plugin` 2.x：1.x 不支持这份配置，构建出来是旧的 Wrangler 格式，`cf deploy --prebuilt` 用不了）。仓库里没有 `wrangler.jsonc`，`wrangler` 的命令读不到这份配置，统一用 `cf`。新配置里没有“静态目录”这个字段：静态文件就是 Worker 这个 Vite 项目的 `publicDir`。
 
 本地开发的 Worker 端口用 8791，不要用 wrangler 默认的 8787，容易和别的项目撞。
 
@@ -111,7 +111,7 @@ Solid 2 刚出正式版，它不是 React，也不是 Solid 1.x。写前端代�
 - `node_modules/@solidjs/router/README.md`
 - `node_modules/@solidjs/vite-plugin/README.md`
 
-Solid 系列包固定在精确版本上，升级前先看 `npm view <包名> dist-tags`：正式版在 `latest` 标签下，`next` 指向的是更早的预发布版，不要用。`@cloudflare/vite-plugin` 正相反：配 `cf` 用的 2.x 目前只在 `rc` 标签下，`latest` 是不支持新配置的 1.x。
+Solid 系列包固定在精确版本上，升级前先看 `npm view <包名> dist-tags`：正式版在 `latest` 标签下，`next` 指向的是更早的预发布版，不要用。`cf` 和 `@cloudflare/vite-plugin` 2.x 都已是正式版，取 `latest`。
 
 - `start.renderMode` 用默认的流式。候选版本上 `"async"` 会让并发预渲染的页面互相串内容和 `<head>`；2.0.4 + `prerender-crawler` 0.3.0 上连续构建三次，每个页面的正文、标题、canonical、hreflang 和内嵌数据都和流式一致，这个问题已经没有了。但对纯静态预渲染它没有好处，不必换。要换的话，按同样的办法逐页比对后再换。
 - **不要给路由开 `links: pendingLinks`。** 它会给正在跳转的链接加 `data-pending` 属性，而 `global.css` 用 `[data-pending]` 隐藏首页的占位块，链接会跟着消失。真要开，先把占位块的属性改名。
