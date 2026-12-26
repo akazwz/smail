@@ -33,17 +33,13 @@ const styles = stylex.create({
 	},
 	intro: { gridArea: "intro" },
 	form: { gridArea: "form" },
-	// 贴着左栏的底边，和表单的底边对齐；上面一条细线把它和标题分开。
+	// 贴着左栏的底边，和表单的底边对齐。
 	help: {
 		display: "grid",
 		gridTemplateColumns: "minmax(0, 1fr)",
 		gap: space.lg,
 		gridArea: "help",
 		alignSelf: { default: "end", [STACKED]: "start" },
-		paddingBlockStart: space.xl,
-		borderBlockStartWidth: "1px",
-		borderBlockStartStyle: "solid",
-		borderBlockStartColor: color.border,
 	},
 	note: { margin: 0, color: color.muted, lineHeight: 1.65 },
 	actions: { display: "flex", flexWrap: "wrap", gap: space.sm },

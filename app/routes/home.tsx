@@ -21,7 +21,7 @@ import { Dialog } from "#/ui/Dialog.tsx";
 import { EmptyState } from "#/ui/EmptyState.tsx";
 import { Icon } from "#/ui/Icon.tsx";
 import { LinkList } from "#/ui/LinkList.tsx";
-import { color, space, text } from "#/ui/tokens.stylex.ts";
+import { color, space, text, weight } from "#/ui/tokens.stylex.ts";
 import { usePageHead } from "#/utils/head.ts";
 import { useInbox } from "#/utils/inbox.ts";
 import { useLocale } from "#/utils/locale.ts";
@@ -32,15 +32,15 @@ const styles = stylex.create({
 		display: "grid",
 		gridTemplateColumns: "minmax(0, 1fr)",
 		justifyItems: "center",
-		gap: space.xl,
+		gap: space.lg,
 		textAlign: "center",
 	},
 	title: {
 		margin: 0,
 		maxWidth: "54rem",
 		fontSize: text.hero,
-		fontWeight: 750,
-		letterSpacing: "-0.04em",
+		fontWeight: weight.semibold,
+		letterSpacing: "-0.03em",
 		lineHeight: 1.08,
 		textWrap: "balance",
 		// 中日韩文字只在标点和空格处换行，不把一个词拆到两行；实在放不下再强行断开。
@@ -69,7 +69,7 @@ const styles = stylex.create({
 	hint: {
 		margin: 0,
 		maxWidth: "36rem",
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
 		lineHeight: 1.6,
 		textWrap: "balance",
@@ -82,7 +82,7 @@ const styles = stylex.create({
 	points: {
 		display: "grid",
 		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 17rem), 1fr))",
-		columnGap: space.xxl,
+		columnGap: space.xl,
 		rowGap: space.md,
 		margin: 0,
 		padding: 0,
@@ -95,7 +95,11 @@ const styles = stylex.create({
 		gridTemplateColumns: "auto minmax(0, 1fr)",
 		gap: space.md,
 	},
-	pointMark: { display: "grid", marginBlockStart: "0.2rem", color: color.live },
+	pointMark: {
+		display: "grid",
+		marginBlockStart: "0.2rem",
+		color: color.muted,
+	},
 });
 
 function getHomeJsonLd(locale: Locale, description: string) {
@@ -164,7 +168,7 @@ export default function Home() {
 			<JsonLd data={getHomeJsonLd(locale(), copy.jsonLdDescription)} />
 
 			<section {...stylex.attrs(styles.hero)}>
-				<Badge dot="new">{copy.badge}</Badge>
+				<Badge>{copy.badge}</Badge>
 				<h1 {...stylex.attrs(styles.title)}>{copy.heroTitle}</h1>
 				<p {...stylex.attrs(styles.lead)}>{copy.heroDescription}</p>
 
@@ -194,7 +198,7 @@ export default function Home() {
 										icon="inbox"
 										action={
 											<Button
-												variant="outline"
+												variant="soft"
 												size="sm"
 												busy={mailbox.refreshing()}
 												onClick={() => mailbox.refresh()}

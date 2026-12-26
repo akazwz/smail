@@ -14,7 +14,7 @@ import type { MarkdownNode } from "#/types/markdown.ts";
 import { ButtonLink } from "#/ui/Button.tsx";
 import { Card } from "#/ui/Card.tsx";
 import { Icon } from "#/ui/Icon.tsx";
-import { color, space, text } from "#/ui/tokens.stylex.ts";
+import { color, space, text, weight } from "#/ui/tokens.stylex.ts";
 import { usePageHead } from "#/utils/head.ts";
 import { useLocale } from "#/utils/locale.ts";
 
@@ -27,7 +27,12 @@ const INFO_PAGES: ReadonlySet<MarkdownPageSlug> = new Set([
 
 const styles = stylex.create({
 	cta: { display: "grid", gap: space.md, justifyItems: "start" },
-	ctaTitle: { margin: 0, fontSize: text.md, fontWeight: 600, lineHeight: 1.4 },
+	ctaTitle: {
+		margin: 0,
+		fontSize: text.md,
+		fontWeight: weight.semibold,
+		lineHeight: 1.4,
+	},
 	ctaText: {
 		margin: 0,
 		color: color.muted,

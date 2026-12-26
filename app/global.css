@@ -24,11 +24,6 @@ body {
 	outline: none;
 }
 
-/* 选中文字的底色：和 tokens.stylex.ts 里的 accent 是同一个橙色。 */
-::selection {
-	background-color: rgb(255 90 31 / 0.28);
-}
-
 /*
  * 首页是同一份静态 HTML，里面同时有“还没有地址”的内容（data-guest）和占位块（data-pending）。
  * document.tsx 里的脚本发现访客已有地址时，会在首帧前给 <html> 打上 data-inbox="1"：

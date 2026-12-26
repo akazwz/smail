@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex";
 import { Show } from "solid-js";
 
-import { color, space, text } from "./tokens.stylex.ts";
+import { color, space, text, weight } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
 	brand: {
@@ -16,7 +16,11 @@ const styles = stylex.create({
 	flap: { stroke: color.text },
 	// 橙色的未读点，外面一圈和底色相同的描边把它和信封隔开。
 	dot: { fill: color.accent, stroke: color.text },
-	wordmark: { fontSize: text.lg, fontWeight: 700, letterSpacing: "-0.02em" },
+	wordmark: {
+		fontSize: text.lg,
+		fontWeight: weight.semibold,
+		letterSpacing: "-0.02em",
+	},
 	// 域名里的点用强调色：和图标里的那个点是同一个。
 	wordmarkDot: { color: color.accent },
 });

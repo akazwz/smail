@@ -3,99 +3,113 @@ import * as stylex from "@stylexjs/stylex";
 // 设计变量。组件只引用这里的变量，不写死颜色、间距、圆角；
 // 换肤时用 stylex.createTheme() 覆盖其中一组即可。
 //
-// 视觉基调：暖白纸色配墨黑，橙色只做点缀（域名、状态点、焦点环）。
-// 层次靠字号和留白，不靠方框。
+// 视觉基调：安静的中性灰，主操作是墨色填充。层次靠表面的明度、字号和留白，
+// 不靠边框和阴影。橙色只出现在标志里；其他有色相的颜色都有含义（成功、危险）。
 
-const DARK = "@media (prefers-color-scheme: dark)";
-
-export const color = stylex.defineVars({
-	bg: { default: "#faf9f6", [DARK]: "#0e0e0d" },
-	// 悬停和轻微强调的填充。
-	surface: { default: "#f1efe8", [DARK]: "#1a1917" },
-	// 浮在页面之上的东西（对话框）。
-	raised: { default: "#ffffff", [DARK]: "#181715" },
-	border: { default: "#e6e3da", [DARK]: "#272622" },
-	borderStrong: { default: "#cfcbbf", [DARK]: "#3b3934" },
-	// 输入框的边框：它是找到输入框的唯一线索，和周围的底色要有 3:1。
-	field: { default: "#8a867b", [DARK]: "#6b685f" },
-	text: { default: "#16150f", [DARK]: "#f2f1ec" },
-	muted: { default: "#5f5d55", [DARK]: "#a8a69c" },
-	// 最弱的文字，用在 12–13px 的辅助信息上；在 bg 和 raised 上仍有 4.5:1。
-	subtle: { default: "#74726a", [DARK]: "#8b897f" },
-	// accent 是点缀用的填充色。带强调色的文字用 accentText。
-	accent: "#ff5a1f",
-	accentText: { default: "#c2410c", [DARK]: "#ff7a45" },
-	// 键盘焦点环。浅色底上 accent 不到 3:1，换深一点的同色系。
-	focus: { default: "#c2410c", [DARK]: "#ff5a1f" },
-	// 没法撤销的操作（确认框里的确认按钮）。上面的文字用 onDanger。
-	danger: { default: "#c62828", [DARK]: "#d32f2f" },
-	onDanger: "#ffffff",
-	// “正在工作”的状态点。
-	live: { default: "#2b9a66", [DARK]: "#3dd68c" },
-	// 表示成功的文字：在 bg、surface、raised 上都有 4.5:1。
-	liveText: { default: "#1f7a50", [DARK]: "#3dd68c" },
-	// 头像底色（下面的 tone）上面的字。
-	onTone: "#ffffff",
-	// 邮件正文的底：邮件自带的样式按白底设计，深色模式下也保持白色。
-	paper: "#ffffff",
-	scrim: "rgb(0 0 0 / 0.55)",
+// 样式里用到的媒体查询。
+export const media = stylex.defineConsts({
+	narrow: "@media (max-width: 640px)",
+	// 能悬停的指针。触屏点完之后 :hover 会一直成立，所以悬停样式都写在它里面。
+	hover: "@media (hover: hover)",
+	// 用手指点的屏幕。
+	coarse: "@media (pointer: coarse)",
+	reducedMotion: "@media (prefers-reduced-motion: reduce)",
+	// Windows 高对比度这类模式：底色会被系统去掉。
+	forcedColors: "@media (forced-colors: active)",
 });
 
-// 头像底色。发件人地址决定用哪一个，同一个发件人始终是同一种颜色。
-// 每一个都足够深，上面的白字有 4.5:1。
-export const tone = stylex.defineVars({
-	tomato: "#c8442b",
-	amber: "#a85d0a",
-	grass: "#3a7d44",
-	teal: "#0f7b6f",
-	blue: "#1f6fc2",
-	iris: "#5753c6",
-	plum: "#9c44a8",
-	pink: "#bd3a86",
+// 字重只有三档：正文、要被找到的标签、标题。
+export const weight = stylex.defineConsts({
+	regular: 400,
+	medium: 500,
+	semibold: 600,
+});
+
+// 每个颜色是 light-dark(浅, 深)，跟随根元素的 color-scheme（见 global.css）。
+// 注释里的数字是对比度，浅 / 深。文字要 4.5:1，焦点环和输入框边框要 3:1。
+export const color = stylex.defineVars({
+	// 页面的底，也是最适合读字的表面。
+	bg: "light-dark(#ffffff, #161616)",
+	// 凹下去的一块：邮箱窗口的外框、卡片。里面装的内容回到 bg。
+	surface: "light-dark(#f2f2f2, #242424)",
+	// 对话框。它四周有遮罩，不用再靠边框和页面分开。
+	dialog: "light-dark(#ffffff, #2b2b2b)",
+	scrim: "light-dark(rgb(20 20 20 / 0.4), rgb(0 0 0 / 0.6))",
+	// 两级墨，没有第三级：要读的，和需要时才去找的。
+	// text 在 bg 上 17.6 / 15.5；muted 在 bg 上 7.0 / 8.6，在 surface 上 6.3 / 7.4。
+	text: "light-dark(#191919, #ededed)",
+	muted: "light-dark(#595959, #b3b3b3)",
+	// 墨色填充（主按钮）悬停和按下时的底色。上面的字用 bg。
+	textHover: "light-dark(#383838, #ffffff)",
+	textPressed: "light-dark(#4d4d4d, #bdbdbd)",
+	// 中性的状态色是半透明的墨，叠在哪种表面上都成立。一档比一档深：悬停、按住、手指按下。
+	hover: "light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.07))",
+	active: "light-dark(rgb(0 0 0 / 0.09), rgb(255 255 255 / 0.11))",
+	pressed: "light-dark(rgb(0 0 0 / 0.13), rgb(255 255 255 / 0.16))",
+	// 输入框的边框：全站唯一的边框。它是找到输入框的唯一线索，和两边的底色要有 3:1。
+	field: "light-dark(#808080, #7d7d7d)",
+	// 只用在标志里（未读点、域名里的点）。它在浅色底上不到 3:1，不当文字和线条用。
+	accent: "#ff5a1f",
+	// 没法撤销的操作（确认框里的确认按钮），两种外观同一个红。上面的文字用 onDanger。
+	danger: "#bf2e25",
+	dangerHover: "#a3251d",
+	dangerPressed: "#8c1f18",
+	onDanger: "#ffffff",
+	// “正在工作”的状态点。
+	live: "light-dark(#2b9a66, #3dd68c)",
+	// 表示成功的文字：在 bg 和 surface 上都有 4.5:1。
+	liveText: "light-dark(#28612b, #9ccf94)",
+	// 邮件正文的底：邮件自带的样式按白底设计，深色模式下也保持白色。
+	paper: "#ffffff",
 });
 
 export const space = stylex.defineVars({
 	xxs: "0.125rem",
 	xs: "0.25rem",
+	// 框的边到里面的控件或列表行，也是嵌套圆角加的那一份（见 radius.panel）。
+	inset: "0.375rem",
 	sm: "0.5rem",
 	md: "0.75rem",
 	lg: "1rem",
 	xl: "1.5rem",
 	xxl: "2.5rem",
 	// 页面大区块之间的距离。
-	section: { default: "5rem", "@media (max-width: 640px)": "3.5rem" },
+	section: { default: "5rem", [media.narrow]: "3.5rem" },
 });
 
-// 页面骨架：全站共用的内容宽度和左右留白，页眉、正文、页脚靠它对齐。
+// 页面骨架：全站共用的内容宽度和左右留白，页眉、邮箱窗口、正文、页脚都靠它对齐。
 export const frame = stylex.defineVars({
-	width: "72rem",
-	gutter: { default: "2.5rem", "@media (max-width: 640px)": "1.5rem" },
+	width: "65rem",
+	gutter: { default: "2.5rem", [media.narrow]: "1.25rem" },
 });
 
 // 控件的高度。按钮按它定尺寸，占位块也按它画，两边不会对不上。
+// 触屏上都是 44px：手指需要这么大。
 export const control = stylex.defineVars({
-	sm: "2rem",
-	md: "2.75rem",
+	sm: { default: "2rem", [media.coarse]: "2.75rem" },
+	md: { default: "2.5rem", [media.coarse]: "2.75rem" },
 });
 
+// 圆角。单独站着的控件是胶囊（full）。框里装着小圆角的行时，外圆角 = 内圆角 + 内边距，
+// 两条弧才同心：panel = row + space.inset。
 export const radius = stylex.defineVars({
 	xs: "0.375rem",
-	sm: "0.625rem",
-	md: "1rem",
-	lg: "1.25rem",
+	row: "0.625rem",
+	panel: "1rem",
+	dialog: "1.375rem",
 	full: "9999px",
 });
 
 export const text = stylex.defineVars({
 	xs: "0.75rem",
-	sm: "0.8125rem",
+	sm: { default: "0.8125rem", [media.coarse]: "0.875rem" },
 	md: "0.9375rem",
 	lg: "1.0625rem",
-	xl: "1.375rem",
+	xl: "1.25rem",
 	// 页面主标题，随视口缩放。
-	display: "clamp(2rem, 1.2rem + 4vw, 3.25rem)",
+	display: "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
 	// 首页那一句大标题。
-	hero: "clamp(2.125rem, 1.1rem + 4.4vw, 3.5rem)",
+	hero: "clamp(2rem, 1.3rem + 3vw, 3rem)",
 });
 
 export const font = stylex.defineVars({
@@ -104,16 +118,7 @@ export const font = stylex.defineVars({
 	body: "system-ui, -apple-system, sans-serif",
 });
 
-export const shadow = stylex.defineVars({
-	// 页面上唯一的主角（首页的邮箱窗口）：更大、更柔的一层。
-	floating: {
-		default:
-			"0 1px 1px rgb(22 21 15 / 0.04), 0 8px 24px rgb(22 21 15 / 0.06), 0 32px 80px rgb(22 21 15 / 0.08)",
-		[DARK]:
-			"0 1px 1px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.4), 0 32px 80px rgb(0 0 0 / 0.5)",
-	},
-	raised: {
-		default: "0 1px 2px rgb(22 21 15 / 0.05), 0 12px 40px rgb(22 21 15 / 0.12)",
-		[DARK]: "0 1px 2px rgb(0 0 0 / 0.4), 0 12px 40px rgb(0 0 0 / 0.5)",
-	},
+// 时长。读者要求减少动态效果时是 0。
+export const motion = stylex.defineVars({
+	quick: { default: "110ms", [media.reducedMotion]: "0s" },
 });

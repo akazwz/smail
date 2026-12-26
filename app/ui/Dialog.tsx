@@ -6,7 +6,7 @@ import { base } from "./base.ts";
 import { Button } from "./Button.tsx";
 import { Icon } from "./Icon.tsx";
 import { useModal } from "./modal.ts";
-import { color, space, text } from "./tokens.stylex.ts";
+import { space, text, weight } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
 	dialog: {
@@ -23,24 +23,24 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "space-between",
 		gap: space.md,
-		paddingBlock: space.lg,
-		paddingInline: space.xl,
-		borderBlockEndWidth: "1px",
-		borderBlockEndStyle: "solid",
-		borderBlockEndColor: color.border,
+		paddingBlockStart: space.lg,
+		paddingInlineStart: space.xl,
+		paddingInlineEnd: space.lg,
 	},
 	title: {
 		margin: 0,
 		minWidth: 0,
 		fontSize: text.lg,
-		fontWeight: 600,
+		fontWeight: weight.semibold,
 		lineHeight: 1.4,
 		overflowWrap: "anywhere",
 	},
 	content: {
 		display: "grid",
 		gap: space.lg,
-		padding: space.xl,
+		paddingBlockStart: space.md,
+		paddingBlockEnd: space.lg,
+		paddingInline: space.lg,
 		overflowY: "auto",
 	},
 });
@@ -67,7 +67,7 @@ export function Dialog(props: {
 			onPointerDown={modal.onPointerDown}
 			onClick={modal.onClick}
 			onClose={modal.onClose}
-			{...stylex.attrs(base.dialog, styles.dialog)}
+			{...stylex.attrs(base.forcedEdge, base.dialog, styles.dialog)}
 		>
 			<div {...stylex.attrs(styles.body)}>
 				<div {...stylex.attrs(styles.header)}>

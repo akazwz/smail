@@ -20,7 +20,7 @@ export type Email = {
 export type Inbox = {
 	addresses: string[];
 	emails: Email[];
-	// 取数的时间。页面上的相对时间（“3 分钟前”）以它为准。
+	// 取数的时间。列表里哪些算“今天”以它为准。
 	renderedAt: number;
 };
 

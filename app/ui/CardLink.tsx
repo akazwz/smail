@@ -2,7 +2,7 @@ import * as stylex from "@stylexjs/stylex";
 
 import { base } from "./base.ts";
 import { Icon } from "./Icon.tsx";
-import { color, radius, space, text } from "./tokens.stylex.ts";
+import { color, media, radius, space, text, weight } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
 	card: {
@@ -11,24 +11,28 @@ const styles = stylex.create({
 		gap: space.md,
 		height: "100%",
 		padding: space.xl,
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: { default: color.border, ":hover": color.borderStrong },
-		borderRadius: radius.md,
-		backgroundColor: color.raised,
+		borderRadius: radius.panel,
+		backgroundColor: color.surface,
+		// 悬停色叠在底色上面。
+		backgroundImage: {
+			default: "none",
+			":active": `linear-gradient(${color.active}, ${color.active})`,
+			":hover:not(:active)": {
+				default: null,
+				[media.hover]: `linear-gradient(${color.hover}, ${color.hover})`,
+			},
+		},
 		color: color.text,
 		textDecoration: "none",
-		transitionDuration: "120ms",
-		transitionProperty: "border-color",
 	},
 	meta: {
-		color: color.subtle,
+		color: color.muted,
 		fontSize: text.sm,
 		fontVariantNumeric: "tabular-nums",
 	},
 	title: {
 		fontSize: text.lg,
-		fontWeight: 600,
+		fontWeight: weight.semibold,
 		letterSpacing: "-0.01em",
 		lineHeight: 1.35,
 		textWrap: "balance",
@@ -42,7 +46,7 @@ const styles = stylex.create({
 		alignItems: "center",
 		gap: space.xxs,
 		fontSize: text.sm,
-		fontWeight: 600,
+		fontWeight: weight.medium,
 	},
 });
 
@@ -56,7 +60,10 @@ export function CardLink(props: {
 	action?: string;
 }) {
 	return (
-		<a href={props.href} {...stylex.attrs(styles.card, base.focusRing)}>
+		<a
+			href={props.href}
+			{...stylex.attrs(base.forcedEdge, styles.card, base.focusRing)}
+		>
 			<span {...stylex.attrs(styles.meta)}>{props.meta}</span>
 			<span {...stylex.attrs(styles.title)}>{props.title}</span>
 			<span {...stylex.attrs(styles.note)}>{props.note}</span>

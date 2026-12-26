@@ -73,7 +73,7 @@ Worker（`worker/`）：
 - 已有地址的访客在收件箱取回之前看到的是占位块，不是“生成地址”按钮：`document.tsx` 里的首帧脚本给 `<html>` 打 `data-inbox="1"`，`global.css` 据此在 `data-guest`（没有地址的内容）和 `data-pending`（占位块）之间二选一。
 - 首页的邮箱窗口在所有状态下尺寸相同（没有地址、占位、空收件箱、很多邮件）：地址栏和按钮区有最小高度，收件箱高度固定、内部滚动。改 `app/components/mailbox.tsx` 或邮件行的样式后，要在浏览器里确认各状态高度仍然一致——要量一串宽度（320 到 1440）和几种文字较长的语言（如波兰语、德语），只看 1440 和 390 两个宽度会漏掉中间宽度下的折行。
 - 不可撤销的操作（更换地址、删除地址）必须先过 `ConfirmDialog` 确认；可以重来的操作（复制、刷新、打开邮件）直接做，不要加确认。更换地址用 `shuffle` 图标，刷新收件箱用 `refresh` 图标，不要混用。
-- 收件箱里的时间按访客自己的时区显示（列表、“刷新于”、邮件详情一致）；博客的发布日期是纯日期，按 UTC 格式化，免得差一天。
+- 收件箱里的时间按访客自己的时区显示（列表、“刷新于”、邮件详情一致），写具体时刻，不写“几分钟前”：页面开着不动时相对时间会变得不对；博客的发布日期是纯日期，按 UTC 格式化，免得差一天。
 - 新版本上线后，开着的旧页面再去要脚本分块会失败，`app/app.tsx` 里监听 `vite:preloadError` 整页重新加载一次。
 - 首页地址栏里的地址要排成一行：字号按可用宽度缩放，新地址的长度有上限（`worker/src/address.ts`）。720px 以下地址独占一行。排法只由屏幕宽度决定，不看内容。
 - 两栏的页面要左右对称：两栏等宽，上边对齐、下边也对齐。往某一栏加减内容之后，截图并量一下两栏的上下边再收工（联系页用网格区域把次要内容压到左栏底部，和右边表单的底边对齐，见 `app/routes/contact.tsx`）。
@@ -117,7 +117,13 @@ Solid 系列包固定在精确版本上，升级前先看 `npm view <包名> dis
 - **不要给路由开 `links: pendingLinks`。** 它会给正在跳转的链接加 `data-pending` 属性，而 `global.css` 用 `[data-pending]` 隐藏首页的占位块，链接会跟着消失。真要开，先把占位块的属性改名。
 - 页面里的写操作（生成、更换、删除地址，`app/utils/inbox.ts`）用 solid-js 自己的 `action`，不用路由的 `formAction` / `useAction`：后两者是给 `<form>` 用的，`useAction` 已经弃用，下个大版本删除。进行中的状态是 action 里的一次 `createOptimistic` 写入，action 结束（成功或失败）时自动复原；失败在调用处 `catch`。`await` 之后要先 `yield` 一下再写信号，写入才算在这次 action 里（见 `action` 的类型注释）。
 - 样式用 `{...stylex.attrs(styles.name)}`，不是 `stylex.props`；Solid 2 没有 `className`。
-- 设计变量在 `app/ui/tokens.stylex.ts`，组件里不写死颜色、间距、圆角、控件高度（`control`）。颜色按 WCAG AA 定：文字 4.5:1，焦点环、输入框边框这类“找到控件靠它”的线条 3:1，浅色和深色都要满足。焦点环用 `color.focus`，输入框边框用 `color.field`，表示成功的文字用 `color.liveText`；`accent` 只做点缀，在浅色底上不到 3:1，不拿它当线条或文字。
+- 设计变量在 `app/ui/tokens.stylex.ts`，组件里不写死颜色、间距、圆角、控件高度（`control`）、字重（`weight`，只有 400、500、600 三档）、媒体查询（`media`）。每个颜色是 `light-dark(浅, 深)`，不另写深色的媒体查询。颜色按 WCAG AA 定：文字 4.5:1，焦点环、输入框边框这类“找到控件靠它”的线条 3:1，浅色和深色都要满足。焦点环用 `color.text`，输入框边框用 `color.field`，表示成功的文字用 `color.liveText`；橙色 `accent` 只出现在标志里，在浅色底上不到 3:1，不拿它当线条或文字。
+- 视觉规则：中性灰，层次靠表面的明度和留白，不用边框和阴影（输入框的边框是唯一的例外）。`bg` 是读字的底，`surface` 是深一档的框，框里的内容回到 `bg`；文字只有 `text` 和 `muted` 两级。
+  - 主操作是墨色填充（`solid`），一组里最多一个；普通操作 `soft`，最不重要的 `quiet`，没法撤销的 `danger`。悬停和按下的底色是半透明的墨（`hover`、`active`、`pressed`），不能用时换颜色，不降透明度。
+  - 悬停样式写在 `media.hover` 里：触屏点完之后 `:hover` 会一直成立。触屏上控件高 44px（`control` 已经处理）。
+  - 单独的控件是胶囊；框里装着小圆角的行时，外圆角 = 内圆角 + 内边距（`radius.panel` = `radius.row` + `space.inset`）。
+  - 靠底色区分的表面加上 `base.forcedEdge`，高对比度模式下底色没了还有一条边。
+  - 页眉、邮箱窗口、正文、页脚的左右边对齐，都来自 `frame`。
 - 字体全站统一：只有 `font.body` 这一套系统字体，不给个别元素（邮箱地址、代码、数字）另配等宽或其他字体。字体栈里不点名中日韩字体，靠页面的 `lang` 让浏览器挑对应语言的字体。
 - `app/ui` 是组件库，按“库”的标准写：通用、不含业务、靠 props 和变体驱动。现有组件：`Button` / `ButtonLink`、`Icon`、`Badge`、`Card`、`CardLink`、`LinkList`、`TextLink`、`Dialog`、`ConfirmDialog`、`Select`、`TextField`、`StatusMessage`、`Spinner`、`Skeleton`、`EmptyState`、`Dot`、`Avatar`、`Brand`，共用样式在 `base.ts`，两个对话框共用的模态行为在 `modal.ts`。
   - 库里不放 `Stack`、`Row`、`Text` 这种把 CSS 包成 props 的通用包装。布局写在业务组件里（`app/components`、`app/routes`），直接引用设计变量。

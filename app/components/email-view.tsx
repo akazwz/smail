@@ -5,7 +5,7 @@ import { getEmailBody } from "#/data.ts";
 import { toIntlLocale } from "#/i18n/config.ts";
 import type { Dictionary } from "#/i18n/dictionary.ts";
 import { Spinner } from "#/ui/Spinner.tsx";
-import { color, radius, space, text } from "#/ui/tokens.stylex.ts";
+import { color, media, radius, space, text } from "#/ui/tokens.stylex.ts";
 import { useLocale } from "#/utils/locale.ts";
 import type { Email } from "#contract";
 
@@ -14,13 +14,14 @@ const styles = stylex.create({
 		display: "grid",
 		gridTemplateColumns: {
 			default: "repeat(2, minmax(0, 1fr))",
-			"@media (max-width: 640px)": "minmax(0, 1fr)",
+			[media.narrow]: "minmax(0, 1fr)",
 		},
 		gap: space.md,
 		margin: 0,
+		paddingInline: space.sm,
 	},
 	detail: { display: "grid", gap: space.xxs, minWidth: 0 },
-	label: { color: color.subtle, fontSize: text.xs },
+	label: { color: color.muted, fontSize: text.xs },
 	value: {
 		margin: 0,
 		fontSize: text.sm,
@@ -31,20 +32,16 @@ const styles = stylex.create({
 		display: "block",
 		width: "100%",
 		height: "min(60dvh, 40rem)",
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: color.border,
-		borderRadius: radius.sm,
+		borderWidth: 0,
+		borderRadius: radius.row,
 		backgroundColor: color.paper,
 	},
 	placeholder: {
 		display: "grid",
 		placeItems: "center",
 		height: "min(60dvh, 40rem)",
-		borderWidth: "1px",
-		borderStyle: "dashed",
-		borderColor: color.borderStrong,
-		borderRadius: radius.sm,
+		borderRadius: radius.row,
+		backgroundColor: color.hover,
 		color: color.muted,
 		fontSize: text.sm,
 	},

@@ -3,10 +3,22 @@ import * as stylex from "@stylexjs/stylex";
 import { omit } from "solid-js";
 
 import { base } from "./base.ts";
-import { color, control, radius, space, text } from "./tokens.stylex.ts";
+import {
+	color,
+	control,
+	media,
+	motion,
+	radius,
+	space,
+	text,
+	weight,
+} from "./tokens.stylex.ts";
 
-// 悬停效果只给能用的按钮：禁用的（disabled）和忙着的（aria-disabled）都不变。
-const HOVER = ":hover:not(:disabled):not([aria-disabled=true])";
+// 悬停和按下只给能用的按钮：禁用的（disabled）和忙着的（aria-disabled）都不变。
+// 几个选择器互斥，不会同时命中，不用管谁盖过谁。
+const HOVER = ":hover:not(:active):not(:disabled):not([aria-disabled=true])";
+const ACTIVE = ":active:not(:disabled):not([aria-disabled=true])";
+const BUSY = "[aria-disabled=true]";
 
 const styles = stylex.create({
 	base: {
@@ -15,80 +27,92 @@ const styles = stylex.create({
 		alignItems: "center",
 		justifyContent: "center",
 		gap: space.sm,
-		borderWidth: "1px",
-		borderStyle: "solid",
-		borderColor: "transparent",
 		borderRadius: radius.full,
 		fontFamily: "inherit",
-		fontWeight: 600,
+		fontWeight: weight.medium,
 		lineHeight: 1.25,
 		textDecoration: "none",
 		// 按钮文字不换行：挤的时候让旁边的文字让位。
 		whiteSpace: "nowrap",
-		cursor: {
-			default: "pointer",
-			":disabled": "default",
-			"[aria-disabled=true]": "default",
-		},
-		opacity: { default: 1, ":disabled": 0.45, "[aria-disabled=true]": 0.45 },
-		transitionDuration: "120ms",
-		transitionProperty: "background-color, border-color, color, opacity",
+		cursor: { default: "pointer", ":disabled": "default", [BUSY]: "default" },
+		transitionDuration: motion.quick,
+		transitionProperty: "background-color, color",
+		// 按下有自己的样子，不要手机浏览器再叠一层灰。
+		WebkitTapHighlightColor: "transparent",
 	},
 	md: {
 		minHeight: control.md,
 		paddingBlock: 0,
-		paddingInline: space.xl,
+		paddingInline: "1.25rem",
 		fontSize: text.md,
 	},
 	sm: {
 		minHeight: control.sm,
 		paddingBlock: 0,
-		paddingInline: space.md,
+		paddingInline: "0.875rem",
 		fontSize: text.sm,
 	},
 	// 只放一个图标的圆形按钮。必须给 aria-label。
 	iconMd: { width: control.md, height: control.md, paddingInline: 0 },
 	iconSm: { width: control.sm, height: control.sm, paddingInline: 0 },
-	// 墨色实心：一屏只放一个。
-	// 悬停只是略微变淡：换成灰色会像被禁用。后写的 opacity 会整体替换 base 里的，
-	// 所以禁用态要在这里重复一遍。
+	// 墨色实心：一组里最多一个。
+	// 不能用的时候换颜色，不降透明度：降透明度会让文字淡到读不清。
 	solid: {
-		backgroundColor: color.text,
-		color: color.bg,
-		opacity: {
-			default: 1,
-			[HOVER]: 0.86,
-			":disabled": 0.45,
-			"[aria-disabled=true]": 0.45,
+		backgroundColor: {
+			default: color.text,
+			[HOVER]: { default: null, [media.hover]: color.textHover },
+			[ACTIVE]: color.textPressed,
+			":disabled": color.hover,
+			[BUSY]: color.hover,
 		},
+		color: { default: color.bg, ":disabled": color.muted, [BUSY]: color.muted },
 	},
 	// 没法撤销的操作，只用在确认框里。
 	danger: {
-		backgroundColor: color.danger,
-		color: color.onDanger,
-		opacity: {
-			default: 1,
-			[HOVER]: 0.88,
-			":disabled": 0.45,
-			"[aria-disabled=true]": 0.45,
+		backgroundColor: {
+			default: color.danger,
+			[HOVER]: { default: null, [media.hover]: color.dangerHover },
+			[ACTIVE]: color.dangerPressed,
+			":disabled": color.hover,
+			[BUSY]: color.hover,
+		},
+		color: {
+			default: color.onDanger,
+			":disabled": color.muted,
+			[BUSY]: color.muted,
 		},
 	},
-	outline: {
-		borderColor: { default: color.borderStrong, [HOVER]: color.text },
-		backgroundColor: "transparent",
-		color: color.text,
+	soft: {
+		backgroundColor: {
+			default: color.hover,
+			[HOVER]: { default: null, [media.hover]: color.active },
+			[ACTIVE]: color.pressed,
+		},
+		color: {
+			default: color.text,
+			":disabled": color.muted,
+			[BUSY]: color.muted,
+		},
 	},
 	quiet: {
-		backgroundColor: { default: "transparent", [HOVER]: color.surface },
-		color: { default: color.muted, [HOVER]: color.text },
+		backgroundColor: {
+			default: "transparent",
+			[HOVER]: { default: null, [media.hover]: color.hover },
+			[ACTIVE]: color.active,
+		},
+		color: {
+			default: color.text,
+			":disabled": color.muted,
+			[BUSY]: color.muted,
+		},
 	},
 });
 
-type Variant = "solid" | "danger" | "outline" | "quiet";
+type Variant = "solid" | "danger" | "soft" | "quiet";
 type Size = "md" | "sm";
 
 type Own = {
-	// 强调程度：solid 是主操作，outline 是次要操作，quiet 是最不重要的；danger 是没法撤销的操作。
+	// 强调程度：solid 是主操作，soft 是普通操作（浅灰底），quiet 是最不重要的（指针移上去才有底色）；danger 是没法撤销的操作。
 	variant?: Variant;
 	size?: Size;
 	// 只有图标：圆形、没有文字内边距。
@@ -144,6 +168,7 @@ export function Button(props: ButtonProps) {
 				else if (Array.isArray(handler)) handler[0](handler[1], event);
 			}}
 			{...stylex.attrs(
+				base.forcedEdge,
 				styles.base,
 				base.focusRing,
 				shape(props),
@@ -167,10 +192,11 @@ export function ButtonLink(props: ButtonLinkProps) {
 		<a
 			{...rest}
 			{...stylex.attrs(
+				base.forcedEdge,
 				styles.base,
 				base.focusRing,
 				shape(props),
-				styles[props.variant ?? "outline"],
+				styles[props.variant ?? "soft"],
 				props.xstyle,
 			)}
 		/>

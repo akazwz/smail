@@ -3,7 +3,7 @@ import * as stylex from "@stylexjs/stylex";
 import { Show } from "solid-js";
 
 import { Icon, type IconName } from "./Icon.tsx";
-import { color, radius, space } from "./tokens.stylex.ts";
+import { color, radius, space, weight } from "./tokens.stylex.ts";
 
 const styles = stylex.create({
 	root: {
@@ -28,7 +28,7 @@ const styles = stylex.create({
 		backgroundColor: color.surface,
 		color: color.muted,
 	},
-	title: { color: color.text, fontWeight: 600 },
+	title: { color: color.text, fontWeight: weight.semibold },
 	// 说明下面的那个按钮，和文字拉开一点。
 	action: { marginBlockStart: space.md },
 });
