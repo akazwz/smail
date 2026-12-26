@@ -21,6 +21,25 @@ const styles = stylex.create({
 		padding: 0,
 		listStyleType: "none",
 	},
+	// 一格一格的磁贴：放在页面正文里，宽度够时并排。
+	tiles: {
+		display: "grid",
+		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 26rem), 1fr))",
+		gap: space.sm,
+		marginBlock: 0,
+	},
+	tile: {
+		height: "100%",
+		marginInline: 0,
+		paddingBlock: space.lg,
+		paddingInline: "1.25rem",
+		borderRadius: radius.panel,
+		backgroundColor: {
+			default: color.hover,
+			":active": color.pressed,
+			":hover:not(:active)": { default: null, [media.hover]: color.active },
+		},
+	},
 	link: {
 		display: "flex",
 		alignItems: "center",
@@ -58,16 +77,21 @@ const styles = stylex.create({
 
 type LinkListItem = { href: string; label: string; meta?: string };
 
-// 一列整行可点的链接：指南、相关文章这类“去别处看”的入口。
-export function LinkList(props: { items: LinkListItem[] }) {
+// 一组整行可点的链接：指南、相关文章这类“去别处看”的入口。默认是一列；`tiles` 是磁贴。
+export function LinkList(props: { items: LinkListItem[]; tiles?: boolean }) {
 	return (
-		<ul {...stylex.attrs(styles.list)}>
+		<ul {...stylex.attrs(styles.list, props.tiles && styles.tiles)}>
 			<For each={props.items} keyed={(item) => item.href}>
 				{(item) => (
 					<li>
 						<a
 							href={item().href}
-							{...stylex.attrs(styles.link, base.focusRing)}
+							{...stylex.attrs(
+								props.tiles && base.forcedEdge,
+								styles.link,
+								props.tiles && styles.tile,
+								base.focusRing,
+							)}
 						>
 							<span {...stylex.attrs(styles.body)}>
 								{item().meta && (

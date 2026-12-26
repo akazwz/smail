@@ -46,6 +46,12 @@ const styles = stylex.create({
 		paddingInline: "1.25rem",
 		fontSize: text.md,
 	},
+	lg: {
+		minHeight: control.lg,
+		paddingBlock: 0,
+		paddingInline: "1.75rem",
+		fontSize: text.lg,
+	},
 	sm: {
 		minHeight: control.sm,
 		paddingBlock: 0,
@@ -109,7 +115,7 @@ const styles = stylex.create({
 });
 
 type Variant = "solid" | "danger" | "soft" | "quiet";
-type Size = "md" | "sm";
+type Size = "lg" | "md" | "sm";
 
 type Own = {
 	// 强调程度：solid 是主操作，soft 是普通操作（浅灰底），quiet 是最不重要的（指针移上去才有底色）；danger 是没法撤销的操作。
@@ -130,7 +136,7 @@ type BusyProps = {
 function shape(props: Own) {
 	const size = props.size ?? "md";
 	if (!props.icon) return styles[size];
-	return size === "md" ? styles.iconMd : styles.iconSm;
+	return size === "sm" ? styles.iconSm : styles.iconMd;
 }
 
 type ButtonProps = Omit<

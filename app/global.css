@@ -28,7 +28,7 @@ body {
  * 首页是同一份静态 HTML，里面同时有“还没有地址”的内容（data-guest）和占位块（data-pending）。
  * document.tsx 里的脚本发现访客已有地址时，会在首帧前给 <html> 打上 data-inbox="1"：
  * 这时只显示占位块，直到脚本取回收件箱；其他时候只显示“还没有地址”的内容。
- * 两者尺寸相同，切换时页面不会跳。这里不在 @layer 里，优先于组件样式。
+ * 占位块和真正的收件窗口尺寸相同，取回时页面不会跳。这里不在 @layer 里，优先于组件样式。
  */
 :root[data-inbox="1"] [data-guest],
 :root:not([data-inbox="1"]) [data-pending] {

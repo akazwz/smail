@@ -33,6 +33,8 @@ const styles = stylex.create({
 		paddingBlockEnd: space.section,
 		paddingInline: frame.gutter,
 	},
+	// 第一块自己就是一整块面板时，离页眉近一点。
+	raised: { paddingBlockStart: space.xs },
 	intro: { display: "grid", gap: space.lg, maxWidth: "48rem" },
 	lead: {
 		margin: 0,
@@ -60,7 +62,7 @@ const styles = stylex.create({
 	// 正文保持适合阅读的行宽，侧栏固定宽度，多出来的空间留在两者之间。
 	article: {
 		gridTemplateColumns: {
-			default: "minmax(0, 40rem) minmax(0, 16rem)",
+			default: "minmax(0, 42rem) minmax(0, 18rem)",
 			[STACKED]: "minmax(0, 1fr)",
 		},
 		justifyContent: "space-between",
@@ -76,22 +78,6 @@ const styles = stylex.create({
 		display: "grid",
 		gridTemplateColumns: "minmax(0, 1fr)",
 		alignContent: "start",
-		gap: space.lg,
-	},
-	// 行式区块：左边标题、右边内容。
-	row: {
-		display: "grid",
-		gridTemplateColumns: {
-			default: "minmax(0, 16rem) minmax(0, 1fr)",
-			[STACKED]: "minmax(0, 1fr)",
-		},
-		alignItems: "start",
-		columnGap: space.xxl,
-		rowGap: space.lg,
-	},
-	rowBody: {
-		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr)",
 		gap: space.lg,
 	},
 	sectionTitle: {
@@ -110,16 +96,16 @@ const styles = stylex.create({
 		letterSpacing: 0,
 		lineHeight: 1.4,
 	},
-	rows: {
-		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr)",
-		gap: space.section,
-	},
 });
 
 // 页面主体：统一的内容宽度和上下留白，直接子元素是一个个大区块。
-export function Page(props: { children: JSX.Element }) {
-	return <div {...stylex.attrs(styles.page)}>{props.children}</div>;
+// `raised` 给以一整块面板开头的页面用（首页）。
+export function Page(props: { children: JSX.Element; raised?: boolean }) {
+	return (
+		<div {...stylex.attrs(styles.page, props.raised && styles.raised)}>
+			{props.children}
+		</div>
+	);
 }
 
 // 页面开头：唯一的 h1，下面可以跟一句导语和主要操作。
@@ -174,21 +160,6 @@ export function Section(props: {
 				{props.title}
 			</h2>
 			{props.children}
-		</section>
-	);
-}
-
-// 一组连续的行式区块，靠留白分开。
-export function Rows(props: { children: JSX.Element }) {
-	return <div {...stylex.attrs(styles.rows)}>{props.children}</div>;
-}
-
-// 行式区块：左边一栏放标题，右边放内容。放在 <Rows> 里。
-export function Row(props: { title: string; children: JSX.Element }) {
-	return (
-		<section {...stylex.attrs(styles.row)}>
-			<h2 {...stylex.attrs(styles.sectionTitle)}>{props.title}</h2>
-			<div {...stylex.attrs(styles.rowBody)}>{props.children}</div>
 		</section>
 	);
 }
