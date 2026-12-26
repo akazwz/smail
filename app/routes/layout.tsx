@@ -154,7 +154,11 @@ export default function Layout(props: ParentProps) {
 	createEffect(
 		() => location.pathname,
 		() => {
-			const title = document.querySelector<HTMLElement>("main h1");
+			// 首页有两个互斥的标题（见 mailbox.tsx），挑看得见的那个；都还没有就放到正文区域上。
+			const title =
+				[...document.querySelectorAll<HTMLElement>("main h1")].find((node) =>
+					node.checkVisibility(),
+				) ?? document.getElementById("main");
 			if (!title) return;
 			title.tabIndex = -1;
 			title.focus({ preventScroll: true });

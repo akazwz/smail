@@ -18,9 +18,8 @@ import type { Email } from "#contract";
 
 const styles = stylex.create({
 	list: {
-		alignSelf: "start",
 		margin: 0,
-		padding: space.inset,
+		padding: 0,
 		listStyleType: "none",
 	},
 	email: {
@@ -30,7 +29,6 @@ const styles = stylex.create({
 		gap: space.md,
 		width: "100%",
 		paddingBlock: space.md,
-		// 加上列表的内边距，正好和上面地址栏的文字对齐。
 		paddingInline: space.md,
 		borderWidth: 0,
 		borderRadius: radius.row,
@@ -49,6 +47,8 @@ const styles = stylex.create({
 		transitionDuration: motion.quick,
 		transitionProperty: "background-color",
 	},
+	// 正在看的那一封：和右边打开的邮件同一种底色，看得出是一对。
+	current: { backgroundColor: color.bg },
 	body: { display: "grid", gap: space.xxs, minWidth: 0 },
 	top: {
 		display: "flex",
@@ -90,7 +90,7 @@ const styles = stylex.create({
 	subjectLong: { width: "70%" },
 });
 
-// 占位行的宽度错开一点，看起来像真实的邮件列表。五行正好不超出收件箱的高度，不会冒出滚动条。
+// 占位行的宽度错开一点，看起来像真实的邮件列表。
 const GHOST_ROWS = [
 	{ from: styles.fromMedium, subject: styles.subjectLong },
 	{ from: styles.fromShort, subject: styles.subjectShort },
@@ -122,13 +122,14 @@ function formatTime(timestamp: number, locale: Locale, now: number): string {
 	return date.toLocaleDateString(intlLocale);
 }
 
-// 收件箱里的邮件：头像、发件人、时间，下面一行主题。点一行打开邮件。
+// 收件箱里的邮件：头像、发件人、时间，下面一行主题。点一行打开邮件，`current` 是正在看的那一封。
 // `now` 是取数的那一刻，“今天”以它为准。
 export function EmailList(props: {
 	emails: Email[];
 	locale: Locale;
 	now: number;
-	onOpen: (email: Email) => void;
+	current: string | undefined;
+	onOpen: (id: string) => void;
 }) {
 	return (
 		<ul {...stylex.attrs(styles.list)}>
@@ -137,9 +138,15 @@ export function EmailList(props: {
 					<li>
 						<button
 							type="button"
-							aria-haspopup="dialog"
-							onClick={() => props.onOpen(email())}
-							{...stylex.attrs(styles.email, base.focusRingInset)}
+							data-email={email().id}
+							aria-current={email().id === props.current ? "true" : undefined}
+							onClick={() => props.onOpen(email().id)}
+							{...stylex.attrs(
+								styles.email,
+								email().id === props.current && styles.current,
+								email().id === props.current && base.forcedEdge,
+								base.focusRingInset,
+							)}
 						>
 							<Avatar name={email().from_name || email().from_address} />
 							<span {...stylex.attrs(styles.body)}>

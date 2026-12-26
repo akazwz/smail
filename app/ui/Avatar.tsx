@@ -10,7 +10,8 @@ const styles = stylex.create({
 		width: "2.5rem",
 		height: "2.5rem",
 		borderRadius: radius.full,
-		backgroundColor: color.surface,
+		// 半透明的墨：放在哪种表面上都看得见。
+		backgroundColor: color.active,
 		color: color.muted,
 		fontSize: text.md,
 		fontWeight: weight.semibold,

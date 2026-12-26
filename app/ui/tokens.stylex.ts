@@ -9,6 +9,8 @@ import * as stylex from "@stylexjs/stylex";
 // 样式里用到的媒体查询。
 export const media = stylex.defineConsts({
 	narrow: "@media (max-width: 640px)",
+	// 放不下左右两栏的宽度：收件窗口一次只显示一栏。
+	stacked: "@media (max-width: 860px)",
 	// 能悬停的指针。触屏点完之后 :hover 会一直成立，所以悬停样式都写在它里面。
 	hover: "@media (hover: hover)",
 	// 用手指点的屏幕。
@@ -79,7 +81,7 @@ export const space = stylex.defineVars({
 
 // 页面骨架：全站共用的内容宽度和左右留白，页眉、邮箱窗口、正文、页脚都靠它对齐。
 export const frame = stylex.defineVars({
-	width: "65rem",
+	width: "72rem",
 	gutter: { default: "2.5rem", [media.narrow]: "1.25rem" },
 });
 
@@ -88,6 +90,8 @@ export const frame = stylex.defineVars({
 export const control = stylex.defineVars({
 	sm: { default: "2rem", [media.coarse]: "2.75rem" },
 	md: { default: "2.5rem", [media.coarse]: "2.75rem" },
+	// 一页里最重要的那一个动作（首页的“生成地址”）。
+	lg: "3.25rem",
 });
 
 // 圆角。单独站着的控件是胶囊（full）。框里装着小圆角的行时，外圆角 = 内圆角 + 内边距，
@@ -106,10 +110,12 @@ export const text = stylex.defineVars({
 	md: "0.9375rem",
 	lg: "1.0625rem",
 	xl: "1.25rem",
+	// 首页各节的标题。
+	heading: "clamp(1.375rem, 1.1rem + 1vw, 1.75rem)",
 	// 页面主标题，随视口缩放。
 	display: "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
 	// 首页那一句大标题。
-	hero: "clamp(2rem, 1.3rem + 3vw, 3rem)",
+	hero: "clamp(2.25rem, 1rem + 5vw, 4.5rem)",
 });
 
 export const font = stylex.defineVars({

@@ -1,4 +1,5 @@
 import { revalidate } from "@solidjs/router";
+import { isServer } from "@solidjs/web";
 import {
 	action,
 	createEffect,
@@ -95,6 +96,12 @@ export function useInbox() {
 		noticeTimer = setTimeout(() => setFailed(false), NOTICE_MS);
 	};
 	onCleanup(() => clearTimeout(noticeTimer));
+
+	// 从别的页面跳回首页时，首帧脚本不会再跑一遍：在这里补上同一个标记，
+	// 有地址的人先看到占位块，而不是闪一下“没有地址”的首屏。
+	if (!isServer && readInboxMarker() === "1") {
+		document.documentElement.dataset.inbox = "1";
+	}
 
 	onSettled(() => {
 		if (readInboxMarker() !== "0") {

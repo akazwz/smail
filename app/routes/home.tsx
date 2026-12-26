@@ -1,11 +1,9 @@
 import * as stylex from "@stylexjs/stylex";
-import { createSignal, For, Show } from "solid-js";
+import { For } from "solid-js";
 
-import { EmailList, EmailListSkeleton } from "#/components/email-list.tsx";
-import { EmailView } from "#/components/email-view.tsx";
 import { JsonLd } from "#/components/json-ld.tsx";
 import { Mailbox } from "#/components/mailbox.tsx";
-import { Page, Row, Rows } from "#/components/page.tsx";
+import { Page, Section } from "#/components/page.tsx";
 import { type Locale, toLocalePath } from "#/i18n/config.ts";
 import { useDictionary } from "#/i18n/dictionary.ts";
 import {
@@ -16,31 +14,28 @@ import {
 	SITE_SHORT_NAME,
 } from "#/seo.config.ts";
 import { Badge } from "#/ui/Badge.tsx";
-import { Button } from "#/ui/Button.tsx";
-import { Dialog } from "#/ui/Dialog.tsx";
-import { EmptyState } from "#/ui/EmptyState.tsx";
-import { Icon } from "#/ui/Icon.tsx";
+import { base } from "#/ui/base.ts";
+import { Icon, type IconName } from "#/ui/Icon.tsx";
 import { LinkList } from "#/ui/LinkList.tsx";
-import { color, space, text, weight } from "#/ui/tokens.stylex.ts";
+import {
+	color,
+	media,
+	radius,
+	space,
+	text,
+	weight,
+} from "#/ui/tokens.stylex.ts";
 import { usePageHead } from "#/utils/head.ts";
 import { useInbox } from "#/utils/inbox.ts";
 import { useLocale } from "#/utils/locale.ts";
-import type { Email } from "#contract";
 
 const styles = stylex.create({
-	hero: {
-		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr)",
-		justifyItems: "center",
-		gap: space.lg,
-		textAlign: "center",
-	},
 	title: {
 		margin: 0,
-		maxWidth: "54rem",
+		maxWidth: "56rem",
 		fontSize: text.hero,
 		fontWeight: weight.semibold,
-		letterSpacing: "-0.03em",
+		letterSpacing: "-0.035em",
 		lineHeight: 1.08,
 		textWrap: "balance",
 		// 中日韩文字只在标点和空格处换行，不把一个词拆到两行；实在放不下再强行断开。
@@ -49,7 +44,7 @@ const styles = stylex.create({
 	},
 	lead: {
 		margin: 0,
-		maxWidth: "38rem",
+		maxWidth: "36rem",
 		color: color.muted,
 		fontSize: text.lg,
 		lineHeight: 1.6,
@@ -57,50 +52,57 @@ const styles = stylex.create({
 		wordBreak: "keep-all",
 		overflowWrap: "anywhere",
 	},
-	// 窗口和上面的文字之间多留一点，和下面的提示之间少一点。
-	stage: {
-		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr)",
-		justifyItems: "center",
-		gap: space.lg,
-		width: "100%",
-		marginBlockStart: space.lg,
-	},
-	hint: {
+	note: {
 		margin: 0,
-		maxWidth: "36rem",
+		maxWidth: "44rem",
 		color: color.muted,
-		fontSize: text.sm,
-		lineHeight: 1.6,
-		textWrap: "balance",
-		wordBreak: "keep-all",
-		overflowWrap: "anywhere",
+		fontSize: text.lg,
+		lineHeight: 1.65,
+		textWrap: "pretty",
 	},
-	// 让里面的空状态撑满收件箱并居中。
-	fill: { display: "grid" },
-	note: { margin: 0, color: color.muted, lineHeight: 1.65, textWrap: "pretty" },
+	// 宽屏四个一排，再窄两个一排，手机上一个一行。
 	points: {
 		display: "grid",
-		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 17rem), 1fr))",
-		columnGap: space.xl,
-		rowGap: space.md,
+		gridTemplateColumns: {
+			default: "repeat(4, minmax(0, 1fr))",
+			[media.stacked]: "repeat(2, minmax(0, 1fr))",
+			[media.narrow]: "minmax(0, 1fr)",
+		},
+		gap: space.sm,
 		margin: 0,
+		marginBlockStart: space.lg,
 		padding: 0,
-		color: color.muted,
 		lineHeight: 1.55,
 		listStyleType: "none",
 	},
+	// 图标在上、文字在下，四张卡片一样高。手机上图标和文字排成一行。
 	point: {
 		display: "grid",
-		gridTemplateColumns: "auto minmax(0, 1fr)",
-		gap: space.md,
+		gridTemplateColumns: {
+			default: "minmax(0, 1fr)",
+			[media.narrow]: "auto minmax(0, 1fr)",
+		},
+		alignContent: "start",
+		alignItems: { default: "start", [media.narrow]: "center" },
+		gap: { default: space.xl, [media.narrow]: space.md },
+		padding: { default: "1.25rem", [media.narrow]: space.lg },
+		borderRadius: radius.panel,
+		backgroundColor: color.surface,
+		fontWeight: weight.medium,
 	},
 	pointMark: {
 		display: "grid",
-		marginBlockStart: "0.2rem",
-		color: color.muted,
+		placeContent: "center",
+		width: "2.5rem",
+		height: "2.5rem",
+		borderRadius: radius.full,
+		backgroundColor: color.bg,
 	},
 });
+
+// 四条要点各自的图标，和文案的顺序对应（各语言顺序相同）：
+// 收验证码、不用注册、自动到达、重要账号别用。
+const POINT_ICONS: IconName[] = ["mail", "check", "bolt", "shield"];
 
 function getHomeJsonLd(locale: Locale, description: string) {
 	const localizedHomeUrl = `${BASE_URL}${toLocalePath("/", locale)}`;
@@ -151,10 +153,8 @@ function getHomeJsonLd(locale: Locale, description: string) {
 
 export default function Home() {
 	const locale = useLocale();
-	const { home: copy, guides, common } = useDictionary();
+	const { home: copy, guides } = useDictionary();
 	const mailbox = useInbox();
-	const { inbox, address } = mailbox;
-	const [selectedEmail, setSelectedEmail] = createSignal<Email | null>(null);
 
 	usePageHead(() => ({
 		title: copy.title,
@@ -164,114 +164,40 @@ export default function Home() {
 	}));
 
 	return (
-		<Page>
+		<Page raised>
 			<JsonLd data={getHomeJsonLd(locale(), copy.jsonLdDescription)} />
 
-			<section {...stylex.attrs(styles.hero)}>
+			<Mailbox inbox={mailbox} title={copy.heroTitle}>
 				<Badge>{copy.badge}</Badge>
 				<h1 {...stylex.attrs(styles.title)}>{copy.heroTitle}</h1>
 				<p {...stylex.attrs(styles.lead)}>{copy.heroDescription}</p>
+			</Mailbox>
 
-				<div {...stylex.attrs(styles.stage)}>
-					<Mailbox inbox={mailbox}>
-						<Show
-							when={address()}
-							fallback={
-								<Show
-									when={inbox().status === "failed"}
-									fallback={
-										<>
-											<div data-guest="" {...stylex.attrs(styles.fill)}>
-												<EmptyState icon="mail">
-													{copy.noAddressDescription}
-												</EmptyState>
-											</div>
-											{/* 已有地址的访客，收件箱取回之前看到的是这个 */}
-											<div data-pending="">
-												<EmailListSkeleton />
-											</div>
-										</>
-									}
-								>
-									{/* 没取到不等于没有地址：只给重试。 */}
-									<EmptyState
-										icon="inbox"
-										action={
-											<Button
-												variant="soft"
-												size="sm"
-												busy={mailbox.refreshing()}
-												onClick={() => mailbox.refresh()}
-											>
-												<Icon name="refresh" size={14} />
-												{mailbox.refreshing()
-													? copy.refreshingInbox
-													: copy.refreshInbox}
-											</Button>
-										}
-									>
-										{copy.loadFailedDescription}
-									</EmptyState>
-								</Show>
-							}
-						>
-							<Show
-								when={inbox().emails.length > 0}
-								fallback={
-									<EmptyState icon="inbox" title={copy.emptyInboxTitle}>
-										{copy.emptyInboxDescription}
-									</EmptyState>
-								}
-							>
-								<EmailList
-									emails={inbox().emails}
-									locale={locale()}
-									now={inbox().renderedAt}
-									onOpen={setSelectedEmail}
-								/>
-							</Show>
-						</Show>
-					</Mailbox>
-					<p {...stylex.attrs(styles.hint)}>{copy.safetyHint}</p>
-				</div>
-			</section>
+			<Section title={copy.narrative.title}>
+				<p {...stylex.attrs(styles.note)}>{copy.narrative.description}</p>
+				<ul {...stylex.attrs(styles.points)}>
+					<For each={copy.narrative.points}>
+						{(point, index) => (
+							<li {...stylex.attrs(base.forcedEdge, styles.point)}>
+								<span {...stylex.attrs(styles.pointMark)}>
+									<Icon name={POINT_ICONS[index()] ?? "check"} size={18} />
+								</span>
+								{point}
+							</li>
+						)}
+					</For>
+				</ul>
+			</Section>
 
-			<Rows>
-				<Row title={copy.narrative.title}>
-					<p {...stylex.attrs(styles.note)}>{copy.narrative.description}</p>
-					<ul {...stylex.attrs(styles.points)}>
-						<For each={copy.narrative.points}>
-							{(point) => (
-								<li {...stylex.attrs(styles.point)}>
-									<span {...stylex.attrs(styles.pointMark)}>
-										<Icon name="check" size={16} />
-									</span>
-									{point}
-								</li>
-							)}
-						</For>
-					</ul>
-				</Row>
-				<Row title={guides.title}>
-					<LinkList
-						items={guides.items.map((item) => ({
-							href: toLocalePath(item.path, locale()),
-							label: item.label,
-						}))}
-					/>
-				</Row>
-			</Rows>
-
-			<Dialog
-				open={selectedEmail() !== null}
-				title={selectedEmail()?.subject || copy.modal.title}
-				closeLabel={common.close}
-				onClose={() => setSelectedEmail(null)}
-			>
-				<Show when={selectedEmail()}>
-					{(email) => <EmailView email={email()} copy={copy.modal} />}
-				</Show>
-			</Dialog>
+			<Section title={guides.title}>
+				<LinkList
+					wide
+					items={guides.items.map((item) => ({
+						href: toLocalePath(item.path, locale()),
+						label: item.label,
+					}))}
+				/>
+			</Section>
 		</Page>
 	);
 }

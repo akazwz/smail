@@ -21,6 +21,12 @@ const styles = stylex.create({
 		padding: 0,
 		listStyleType: "none",
 	},
+	// 放在页面正文里，宽度够时排成两列。
+	wide: {
+		display: "grid",
+		gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 26rem), 1fr))",
+		columnGap: space.xxl,
+	},
 	link: {
 		display: "flex",
 		alignItems: "center",
@@ -58,16 +64,20 @@ const styles = stylex.create({
 
 type LinkListItem = { href: string; label: string; meta?: string };
 
-// 一列整行可点的链接：指南、相关文章这类“去别处看”的入口。
-export function LinkList(props: { items: LinkListItem[] }) {
+// 一组整行可点的链接：指南、相关文章这类“去别处看”的入口。默认是一列；`wide` 在宽度够时排成两列。
+export function LinkList(props: { items: LinkListItem[]; wide?: boolean }) {
 	return (
-		<ul {...stylex.attrs(styles.list)}>
+		<ul {...stylex.attrs(styles.list, props.wide && styles.wide)}>
 			<For each={props.items} keyed={(item) => item.href}>
 				{(item) => (
 					<li>
 						<a
 							href={item().href}
-							{...stylex.attrs(styles.link, base.focusRing)}
+							{...stylex.attrs(
+								styles.link,
+
+								base.focusRing,
+							)}
 						>
 							<span {...stylex.attrs(styles.body)}>
 								{item().meta && (

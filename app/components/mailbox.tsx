@@ -9,12 +9,16 @@ import {
 	Show,
 } from "solid-js";
 
+import { CodePreview } from "#/components/code-preview.tsx";
+import { EmailList, EmailListSkeleton } from "#/components/email-list.tsx";
+import { EmailView } from "#/components/email-view.tsx";
 import { type Locale, toIntlLocale } from "#/i18n/config.ts";
 import { useDictionary } from "#/i18n/dictionary.ts";
 import { base } from "#/ui/base.ts";
 import { Button } from "#/ui/Button.tsx";
 import { ConfirmDialog } from "#/ui/ConfirmDialog.tsx";
 import { Dot } from "#/ui/Dot.tsx";
+import { EmptyState } from "#/ui/EmptyState.tsx";
 import { Icon } from "#/ui/Icon.tsx";
 import { Skeleton } from "#/ui/Skeleton.tsx";
 import {
@@ -30,62 +34,98 @@ import type { InboxController } from "#/utils/inbox.ts";
 import { useLocale } from "#/utils/locale.ts";
 import { fillTemplate } from "#/utils/template.ts";
 
-// 这个宽度以下，地址独占一行，按钮在它下面。用屏幕宽度来定，不看内容有多长：
-// 这样没有地址、占位、有地址三种状态下一定是同一种排法。
-const STACKED = "@media (max-width: 720px)";
-
 const spin = stylex.keyframes({ to: { transform: "rotate(360deg)" } });
 
 const styles = stylex.create({
-	// 整个邮箱是一个“窗口”：深一档的外框里，上面是地址栏，下面是收件箱。
+	root: {
+		display: "grid",
+		gridTemplateColumns: "minmax(0, 1fr)",
+		gap: space.md,
+	},
+
+	// 没有地址时的首屏：一句话、唯一的动作，下面一个小画面说明会发生什么。
+	welcome: {
+		display: "grid",
+		gridTemplateColumns: "minmax(0, 1fr)",
+		justifyItems: "center",
+		gap: space.xl,
+		paddingBlockStart: { default: "4rem", [media.narrow]: space.xl },
+		textAlign: "center",
+	},
+	start: { marginBlockStart: space.sm },
+	hint: {
+		justifySelf: "center",
+		margin: 0,
+		maxWidth: "36rem",
+		color: color.muted,
+		fontSize: text.sm,
+		lineHeight: 1.6,
+		textAlign: "center",
+		textWrap: "balance",
+		wordBreak: "keep-all",
+		overflowWrap: "anywhere",
+	},
+
+	// 有地址时的收件窗口：和上面的地址一起占满首屏。左栏是邮件列表，右栏是打开的邮件。
+	// 高度只由屏幕决定：正在取、空收件箱、很多邮件、打开一封，窗口都一样高，内容在里面滚动。
+	// 减掉的是页眉、地址栏和上下的留白。
 	window: {
-		width: "100%",
+		display: "grid",
+		gridTemplateColumns: {
+			default: "22rem minmax(0, 1fr)",
+			[media.stacked]: "minmax(0, 1fr)",
+		},
+		gridTemplateRows: "minmax(0, 1fr)",
+		gap: space.inset,
+		height: {
+			default: "clamp(26rem, calc(100svh - 10.5rem), 52rem)",
+			[media.stacked]: "clamp(24rem, calc(100svh - 13.5rem), 52rem)",
+		},
 		padding: space.inset,
 		borderRadius: radius.panel,
 		backgroundColor: color.surface,
-		textAlign: "start",
 	},
-	// 收件箱那一块：回到页面的底色，圆角和外框同心。也用来给提示条定位。
-	stage: {
-		position: "relative",
+	// 窄屏上收件箱还是空的：标题行在上，说明在下。
+	windowEmpty: {
+		gridTemplateRows: {
+			default: "minmax(0, 1fr)",
+			[media.stacked]: "auto minmax(0, 1fr)",
+		},
+	},
+	side: {
+		display: "flex",
+		flexDirection: "column",
+		minWidth: 0,
+		minHeight: 0,
+	},
+	// 右栏回到页面的底色，圆角和外框同心。
+	pane: {
+		display: "grid",
+		gridTemplateColumns: "minmax(0, 1fr)",
+		minWidth: 0,
+		minHeight: 0,
 		borderRadius: radius.row,
 		backgroundColor: color.bg,
 		overflow: "clip",
 	},
-	// 操作没成功时浮在收件箱顶上的一句话，紧挨着上面那排按钮。
-	// 浮在上面、不占位置：窗口的尺寸不能因为它变；也不放进会滚动的那一层，免得被滚走。
-	notice: {
-		position: "absolute",
-		insetBlockStart: space.md,
-		insetInline: space.lg,
-		width: "fit-content",
-		maxWidth: `calc(100% - 2 * ${space.lg})`,
-		marginBlock: 0,
-		marginInline: "auto",
-		paddingBlock: space.sm,
-		paddingInline: space.lg,
-		borderRadius: radius.full,
-		backgroundColor: color.text,
-		color: color.bg,
-		fontSize: text.sm,
-		lineHeight: 1.4,
-		textAlign: "center",
-	},
+	// 窄屏一次只显示一栏：看列表时没有右栏，看邮件时没有左栏。
+	// 默认值要照原样重写一遍：写 null 会把前面的 display 清掉。
+	sideAway: { display: { default: "flex", [media.stacked]: "none" } },
+	paneAway: { display: { default: "grid", [media.stacked]: "none" } },
+
+	// 地址是这一页的标题，直接放在页面上。针对它的三个操作紧跟在后面。
+	// 窄屏上地址独占一行，按钮在下面。
 	bar: {
 		display: "flex",
-		flexWrap: { default: "nowrap", [STACKED]: "wrap" },
-		alignItems: "center",
-		columnGap: space.lg,
-		rowGap: space.md,
-		paddingBlockStart: space.md,
+		flexDirection: { default: "row", [media.stacked]: "column" },
+		alignItems: { default: "center", [media.stacked]: "stretch" },
+		gap: { default: space.lg, [media.stacked]: space.md },
+		paddingBlockStart: { default: space.lg, [media.stacked]: space.xs },
 		paddingBlockEnd: space.xs,
-		paddingInline: space.md,
 	},
-	// 地址的位置：占满这一行剩下的宽度。它是一个尺寸容器，里面那一行的字号按它的宽度算。
+	// 地址的位置。窄屏上它是一个尺寸容器，里面那一行的字号按它的宽度算；宽屏一定放得下。
 	slot: {
-		containerType: "inline-size",
-		flexBasis: { default: 0, [STACKED]: "100%" },
-		flexGrow: 1,
+		containerType: { default: "normal", [media.stacked]: "inline-size" },
 		minWidth: 0,
 	},
 	// 地址这一行。字号跟着可用宽度缩放，保证地址排成一行不折行——折行会让地址栏变高，
@@ -98,7 +138,10 @@ const styles = stylex.create({
 		minWidth: 0,
 		// 取整到像素：不取整时，空着的行和有字的行会差不到 1px，页面高度跟着差 1px。
 		minHeight: "round(up, 1.3em, 1px)",
-		fontSize: "clamp(0.8125rem, calc(100cqi / 19), 1.375rem)",
+		fontSize: {
+			default: text.xl,
+			[media.stacked]: "clamp(0.8125rem, calc(100cqi / 19), 1.25rem)",
+		},
 	},
 	address: {
 		minWidth: 0,
@@ -121,37 +164,32 @@ const styles = stylex.create({
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
 	},
-	// 按钮的位置：高度按最高的那个按钮（“生成地址”）算，换成小按钮或占位块也不变。
 	actions: {
 		display: "flex",
-		flexShrink: 0,
 		alignItems: "center",
+		flexGrow: 1,
 		gap: space.xs,
-		minHeight: control.md,
+		minHeight: control.sm,
 	},
-	group: { display: "flex", flexGrow: 1, alignItems: "center", gap: space.xs },
-	ghostAddress: { width: "min(100%, 14em)", height: "0.8em" },
-	ghostCopy: { width: "4.75rem", height: control.sm },
+	ghostAddress: { width: "13em", maxWidth: "100%", height: "0.8em" },
+	ghostCopy: { width: "5.25rem", height: control.sm },
 	ghostIcon: { width: control.sm, height: control.sm },
 	toolbar: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "space-between",
 		gap: space.md,
-		paddingBlock: space.xs,
+		minHeight: control.md,
 		paddingInlineStart: space.md,
 		paddingInlineEnd: space.xs,
 	},
-	// 最小高度等于右边的刷新按钮：没有地址时右边是空的，这一行也不变矮。
 	heading: {
 		display: "flex",
 		alignItems: "center",
 		gap: space.sm,
 		minWidth: 0,
-		minHeight: control.sm,
 	},
-	// 标题不折行，放不下就省略：折成两行会让这一行变高，而没有地址时右边是空的、不会折，
-	// 两种状态高度就不一样了。
+	// 标题不折行，放不下就省略：折成两行会让这一行变高。
 	title: {
 		minWidth: 0,
 		margin: 0,
@@ -166,38 +204,47 @@ const styles = stylex.create({
 		display: "flex",
 		flexShrink: 0,
 		alignItems: "center",
-		gap: space.sm,
+		gap: space.xs,
 	},
-	// 窄屏上把位置让给标题：时间是次要信息。
 	time: {
-		display: { default: "inline", "@media (max-width: 480px)": "none" },
 		color: color.muted,
 		fontSize: text.sm,
 		fontVariantNumeric: "tabular-nums",
 		whiteSpace: "nowrap",
 	},
-	// 高度固定：没有地址、正在取、空收件箱、很多邮件，窗口都一样高；邮件多了在里面滚动。
-	body: {
-		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr)",
-		height: { default: "24rem", [media.narrow]: "22rem" },
-		overflowY: "auto",
-	},
+	list: { flexGrow: 1, minHeight: 0, overflowY: "auto" },
+	ghostList: { flexGrow: 1, minHeight: 0, overflow: "hidden" },
 	still: { display: "grid" },
 	spinning: {
-		animationName: {
-			default: spin,
-			[media.reducedMotion]: "none",
-		},
+		animationName: { default: spin, [media.reducedMotion]: "none" },
 		animationDuration: "800ms",
 		animationIterationCount: "infinite",
 		animationTimingFunction: "linear",
+	},
+	// 操作没成功时的一句话。浮在屏幕顶上、不占位置，页面不会因为它跳。
+	notice: {
+		position: "fixed",
+		insetBlockStart: space.lg,
+		insetInline: space.lg,
+		zIndex: 1,
+		width: "fit-content",
+		maxWidth: `calc(100% - 2 * ${space.lg})`,
+		marginBlock: 0,
+		marginInline: "auto",
+		paddingBlock: space.sm,
+		paddingInline: space.lg,
+		borderRadius: radius.full,
+		backgroundColor: color.text,
+		color: color.bg,
+		fontSize: text.sm,
+		lineHeight: 1.4,
+		textAlign: "center",
 	},
 });
 
 // 把焦点交给一个刚换上来的按钮。原来按着的按钮被换掉时焦点会落回页面开头，
 // 键盘和读屏用户就不知道自己在哪了。在换按钮的那次更新里直接调用：这时新按钮已经
-// 在页面上，旧按钮可能还没移走。焦点还在这一排按钮上，或者已经掉回页面开头时才移；
+// 在页面上，旧按钮可能还没移走。焦点还在邮箱里，或者已经掉回页面开头时才移；
 // 用户已经把焦点移到别处就不动。
 function focusReplacement(
 	area: HTMLElement | undefined,
@@ -225,16 +272,17 @@ function formatRefreshTime(timestamp: number, locale: Locale): string {
 	});
 }
 
-// 首页的主角：一个邮箱“窗口”。地址栏在上（地址和它的操作），收件箱在下（`children` 是
-// 邮件列表或空状态）。状态和操作都来自 `inbox`（见 app/utils/inbox.ts）。
+// 首页的主角。没有地址时是一块首屏（`children` 是标题和介绍，下面是“生成地址”）；
+// 有地址时换成收件窗口，占满首屏。状态和操作都来自 `inbox`（见 app/utils/inbox.ts）。
 //
-// 窗口在各种状态下尺寸都一样，拿到地址、收到邮件前后页面不会跳。
-//
-// 首页是同一份静态 HTML。已有地址的访客在收件箱取回之前看到的是占位块：
-// 带 data-guest 的是“没有地址”的内容，带 data-pending 的是占位块，
+// 首页是同一份静态 HTML，里面是“没有地址”的样子。已有地址的访客在收件箱取回之前看到的
+// 是占位的窗口：带 data-guest 的是首屏，带 data-pending 的是占位窗口，
 // 两者由 <html> 上的 data-inbox 二选一（见 global.css）。
+// 占位窗口和真正的窗口一样大，拿到收件箱时页面不会跳。
 export function Mailbox(props: {
 	inbox: InboxController;
+	// 有地址时页面标题不显示，只给读屏器。
+	title: string;
 	children: JSX.Element;
 }) {
 	const locale = useLocale();
@@ -247,7 +295,9 @@ export function Mailbox(props: {
 
 	const { inbox, address, live, refreshing, pending, failed } = props.inbox;
 	const busy = () => pending() !== null;
-	let actionsArea: HTMLDivElement | undefined;
+	// 没取到不等于没有地址：这时也是窗口，只给重试，不给“生成”，免得把原来的地址顶掉。
+	const windowed = () => Boolean(address()) || inbox().status === "failed";
+	let root: HTMLElement | undefined;
 	let copyButton: HTMLButtonElement | undefined;
 	let generateButton: HTMLButtonElement | undefined;
 
@@ -300,7 +350,7 @@ export function Mailbox(props: {
 	createEffect(currentAddress, () => {
 		const target = focusAfterChange;
 		focusAfterChange = null;
-		if (target) focusReplacement(actionsArea, target());
+		if (target) focusReplacement(root, target());
 	});
 	const expectChange = async (
 		run: () => Promise<boolean>,
@@ -322,25 +372,75 @@ export function Mailbox(props: {
 		}
 	};
 
+	// 打开的是哪一封。那封不在收件箱里了（换了、删了地址）就等于没打开。
+	const [picked, setPicked] = createSignal<string>();
+	const selected = createMemo(() =>
+		inbox().emails.find((email) => email.id === picked()),
+	);
+	const selectedId = createMemo(() => selected()?.id);
+	const hasEmails = createMemo(() => inbox().emails.length > 0);
+	const reading = createMemo(() => selectedId() !== undefined);
+	// 有邮件但没打开哪一封：右栏只有一句提示，窄屏上不显示。
+	const browsing = createMemo(() => hasEmails() && !reading());
+	// 打开时焦点放到邮件标题上，关上时还给列表里的那一行。
+	createEffect(selectedId, (current, previous) => {
+		const target = current
+			? "[data-reader-title]"
+			: previous && `[data-email="${previous}"]`;
+		if (!target) return;
+		root?.querySelector<HTMLElement>(target)?.focus({ preventScroll: true });
+	});
+
 	return (
-		<>
-			<div {...stylex.attrs(base.forcedEdge, styles.window)}>
+		<section
+			ref={(node) => {
+				root = node;
+			}}
+			{...stylex.attrs(styles.root)}
+		>
+			<Show
+				when={windowed()}
+				fallback={
+					<>
+						<div data-guest="" {...stylex.attrs(styles.welcome)}>
+							{props.children}
+							<Button
+								ref={(node: HTMLButtonElement) => {
+									generateButton = node;
+								}}
+								size="lg"
+								busy={busy()}
+								xstyle={styles.start}
+								onClick={() =>
+									void expectChange(props.inbox.generate, () => copyButton)
+								}
+							>
+								<Icon name="plus" size={18} />
+								{pending() === "generate"
+									? copy.generating
+									: copy.generateAddress}
+							</Button>
+							<p {...stylex.attrs(styles.hint)}>{copy.safetyHint}</p>
+							<CodePreview />
+						</div>
+						<MailboxSkeleton
+							heading={props.title}
+							title={copy.inboxTitle}
+							hint={copy.safetyHint}
+						/>
+					</>
+				}
+			>
+				<h1 {...stylex.attrs(base.visuallyHidden)}>{props.title}</h1>
 				<div {...stylex.attrs(styles.bar)}>
 					<div {...stylex.attrs(styles.slot)}>
 						<div {...stylex.attrs(styles.line)}>
 							<Show
 								when={address()}
 								fallback={
-									<>
-										<p data-guest="" {...stylex.attrs(styles.placeholder)}>
-											{inbox().status === "failed"
-												? copy.loadFailedTitle
-												: copy.noAddressTitle}
-										</p>
-										<span data-pending="" {...stylex.attrs(styles.group)}>
-											<Skeleton xstyle={styles.ghostAddress} />
-										</span>
-									</>
+									<p {...stylex.attrs(styles.placeholder)}>
+										{copy.loadFailedTitle}
+									</p>
 								}
 							>
 								{(current) => (
@@ -354,45 +454,8 @@ export function Mailbox(props: {
 							</Show>
 						</div>
 					</div>
-					<div
-						ref={(node) => {
-							actionsArea = node;
-						}}
-						{...stylex.attrs(styles.actions)}
-					>
-						<Show
-							when={address()}
-							fallback={
-								<>
-									<div data-guest="" {...stylex.attrs(styles.group)}>
-										{/* 没取到不等于没有地址：这时不让生成，免得把原来的地址顶掉。 */}
-										<Button
-											ref={(node: HTMLButtonElement) => {
-												generateButton = node;
-											}}
-											disabled={inbox().status === "failed"}
-											busy={busy()}
-											onClick={() =>
-												void expectChange(
-													props.inbox.generate,
-													() => copyButton,
-												)
-											}
-										>
-											<Icon name="plus" size={16} />
-											{pending() === "generate"
-												? copy.generating
-												: copy.generateAddress}
-										</Button>
-									</div>
-									<div data-pending="" {...stylex.attrs(styles.group)}>
-										<Skeleton shape="round" xstyle={styles.ghostCopy} />
-										<Skeleton shape="round" xstyle={styles.ghostIcon} />
-										<Skeleton shape="round" xstyle={styles.ghostIcon} />
-									</div>
-								</>
-							}
-						>
+					<div {...stylex.attrs(styles.actions)}>
+						<Show when={address()}>
 							{(current) => (
 								<>
 									<Button
@@ -407,7 +470,7 @@ export function Mailbox(props: {
 									</Button>
 									{/* 换地址和删地址都没法撤销：先问一句，确认了才做。 */}
 									<Button
-										variant="quiet"
+										variant="soft"
 										size="sm"
 										icon
 										aria-label={copy.replaceAddress}
@@ -418,7 +481,7 @@ export function Mailbox(props: {
 										<Icon name="shuffle" size={16} />
 									</Button>
 									<Button
-										variant="quiet"
+										variant="soft"
 										size="sm"
 										icon
 										aria-label={copy.deleteAddress}
@@ -433,51 +496,130 @@ export function Mailbox(props: {
 						</Show>
 					</div>
 				</div>
-				<div {...stylex.attrs(styles.toolbar)}>
-					<div {...stylex.attrs(styles.heading)}>
-						<h2 {...stylex.attrs(styles.title)}>{copy.inboxTitle}</h2>
-						<Show when={live() !== "pending"}>
-							<Dot
-								tone={live() === "live" ? "live" : "off"}
-								label={live() === "live" ? copy.liveOn : copy.liveOff}
-							/>
-						</Show>
-					</div>
-					<Show when={address()}>
-						<div {...stylex.attrs(styles.tools)}>
-							<span {...stylex.attrs(styles.time)}>
-								{formatRefreshTime(inbox().renderedAt, locale())}
-							</span>
-							<Button
-								variant="quiet"
-								size="sm"
-								onClick={() => props.inbox.refresh()}
-								busy={refreshing()}
-							>
-								<span
-									{...stylex.attrs(
-										styles.still,
-										refreshing() && styles.spinning,
-									)}
-								>
-									<Icon name="refresh" size={14} />
-								</span>
-								{refreshing() ? copy.refreshingInbox : copy.refreshInbox}
-							</Button>
+				<div
+					onKeyDown={(event) => {
+						if (event.key === "Escape") setPicked(undefined);
+					}}
+					{...stylex.attrs(
+						base.forcedEdge,
+						styles.window,
+						!hasEmails() && styles.windowEmpty,
+					)}
+				>
+					<div {...stylex.attrs(styles.side, reading() && styles.sideAway)}>
+						<div {...stylex.attrs(styles.toolbar)}>
+							<div {...stylex.attrs(styles.heading)}>
+								<h2 {...stylex.attrs(styles.title)}>{copy.inboxTitle}</h2>
+								<Show when={live() !== "pending"}>
+									<Dot
+										tone={live() === "live" ? "live" : "off"}
+										label={live() === "live" ? copy.liveOn : copy.liveOff}
+									/>
+								</Show>
+							</div>
+							<Show when={address()}>
+								<div {...stylex.attrs(styles.tools)}>
+									<span {...stylex.attrs(styles.time)}>
+										{formatRefreshTime(inbox().renderedAt, locale())}
+									</span>
+									<Button
+										variant="quiet"
+										size="sm"
+										icon
+										aria-label={
+											refreshing() ? copy.refreshingInbox : copy.refreshInbox
+										}
+										title={copy.refreshInbox}
+										busy={refreshing()}
+										onClick={() => props.inbox.refresh()}
+									>
+										<span
+											{...stylex.attrs(
+												styles.still,
+												refreshing() && styles.spinning,
+											)}
+										>
+											<Icon name="refresh" size={16} />
+										</span>
+									</Button>
+								</div>
+							</Show>
 						</div>
-					</Show>
-				</div>
-				<div {...stylex.attrs(styles.stage)}>
-					<div {...stylex.attrs(styles.body)}>{props.children}</div>
-					<div role="status" aria-live="polite">
-						<Show when={failed()}>
-							<p {...stylex.attrs(styles.notice)}>{copy.actionFailed}</p>
+						<Show when={hasEmails()}>
+							<div {...stylex.attrs(styles.list)}>
+								<EmailList
+									emails={inbox().emails}
+									locale={locale()}
+									now={inbox().renderedAt}
+									current={selectedId()}
+									onOpen={setPicked}
+								/>
+							</div>
 						</Show>
 					</div>
-					<div role="status" {...stylex.attrs(base.visuallyHidden)}>
-						{announcement()}
+					<div {...stylex.attrs(styles.pane, browsing() && styles.paneAway)}>
+						{/* 换一封就整个重来：不能让上一封的正文留在下一封的标题下面。 */}
+						<Show
+							when={selectedId()}
+							keyed
+							fallback={
+								<Show
+									when={address()}
+									fallback={
+										<EmptyState
+											icon="inbox"
+											action={
+												<Button
+													variant="soft"
+													size="sm"
+													busy={refreshing()}
+													onClick={() => props.inbox.refresh()}
+												>
+													<Icon name="refresh" size={14} />
+													{refreshing()
+														? copy.refreshingInbox
+														: copy.refreshInbox}
+												</Button>
+											}
+										>
+											{copy.loadFailedDescription}
+										</EmptyState>
+									}
+								>
+									<Show
+										when={hasEmails()}
+										fallback={
+											<EmptyState icon="inbox" title={copy.emptyInboxTitle}>
+												{copy.emptyInboxDescription}
+											</EmptyState>
+										}
+									>
+										<EmptyState icon="mail">{copy.modal.title}</EmptyState>
+									</Show>
+								</Show>
+							}
+						>
+							<Show when={selected()}>
+								{(email) => (
+									<EmailView
+										email={email()}
+										onClose={() => setPicked(undefined)}
+									/>
+								)}
+							</Show>
+						</Show>
 					</div>
 				</div>
+				<p {...stylex.attrs(styles.hint)}>{copy.safetyHint}</p>
+			</Show>
+
+			<div role="status" aria-live="polite">
+				<Show when={failed()}>
+					<p {...stylex.attrs(styles.notice)}>{copy.actionFailed}</p>
+				</Show>
+			</div>
+			<div role="status" {...stylex.attrs(base.visuallyHidden)}>
+				{announcement()}
 			</div>
 
 			<ConfirmDialog
@@ -497,6 +639,46 @@ export function Mailbox(props: {
 			>
 				{fillTemplate(copy.confirmBody, { address: address() ?? "" })}
 			</ConfirmDialog>
-		</>
+		</section>
+	);
+}
+
+// 收件箱还没取回来时的窗口：和真正的窗口同一套结构和尺寸，下面的提示也一样。
+// 静态 HTML 里已经有一个 h1（首屏的标题），这里用 role 给读屏器一个等价的标题。
+function MailboxSkeleton(props: {
+	heading: string;
+	title: string;
+	hint: string;
+}) {
+	return (
+		<div data-pending="" {...stylex.attrs(styles.root)}>
+			<div role="heading" aria-level="1" {...stylex.attrs(base.visuallyHidden)}>
+				{props.heading}
+			</div>
+			<div {...stylex.attrs(styles.bar)}>
+				<div {...stylex.attrs(styles.slot)}>
+					<div {...stylex.attrs(styles.line)}>
+						<Skeleton xstyle={styles.ghostAddress} />
+					</div>
+				</div>
+				<div {...stylex.attrs(styles.actions)}>
+					<Skeleton shape="round" xstyle={styles.ghostCopy} />
+					<Skeleton shape="round" xstyle={styles.ghostIcon} />
+					<Skeleton shape="round" xstyle={styles.ghostIcon} />
+				</div>
+			</div>
+			<div {...stylex.attrs(base.forcedEdge, styles.window)}>
+				<div {...stylex.attrs(styles.side)}>
+					<div {...stylex.attrs(styles.toolbar)}>
+						<span {...stylex.attrs(styles.title)}>{props.title}</span>
+					</div>
+					<div {...stylex.attrs(styles.ghostList)}>
+						<EmailListSkeleton />
+					</div>
+				</div>
+				<div {...stylex.attrs(styles.pane, styles.paneAway)} />
+			</div>
+			<p {...stylex.attrs(styles.hint)}>{props.hint}</p>
+		</div>
 	);
 }
