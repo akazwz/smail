@@ -9,6 +9,7 @@ import {
 	Show,
 } from "solid-js";
 
+import { CodePreview } from "#/components/code-preview.tsx";
 import { EmailList, EmailListSkeleton } from "#/components/email-list.tsx";
 import { EmailView } from "#/components/email-view.tsx";
 import { type Locale, toIntlLocale } from "#/i18n/config.ts";
@@ -42,21 +43,16 @@ const styles = stylex.create({
 		gap: space.md,
 	},
 
-	// 没有地址时的首屏：一整块面板，中间是一句话和唯一的动作。
+	// 没有地址时的首屏：一句话、唯一的动作，下面一个小画面说明会发生什么。
 	welcome: {
 		display: "grid",
 		gridTemplateColumns: "minmax(0, 1fr)",
-		alignContent: "center",
 		justifyItems: "center",
 		gap: space.xl,
-		minHeight: { default: "36rem", [media.narrow]: "30rem" },
-		paddingBlock: space.xxl,
-		paddingInline: { default: space.xxl, [media.narrow]: space.lg },
-		borderRadius: radius.panel,
-		backgroundColor: color.surface,
+		paddingBlockStart: { default: "4rem", [media.narrow]: space.xl },
 		textAlign: "center",
 	},
-	start: { marginBlock: space.sm },
+	start: { marginBlockStart: space.sm },
 	hint: {
 		justifySelf: "center",
 		margin: 0,
@@ -70,9 +66,9 @@ const styles = stylex.create({
 		overflowWrap: "anywhere",
 	},
 
-	// 有地址时的收件窗口：占满首屏。左栏是地址和邮件列表，右栏是打开的邮件。
+	// 有地址时的收件窗口：和上面的地址一起占满首屏。左栏是邮件列表，右栏是打开的邮件。
 	// 高度只由屏幕决定：正在取、空收件箱、很多邮件、打开一封，窗口都一样高，内容在里面滚动。
-	// 6.5rem 是页眉加上下的留白。
+	// 减掉的是页眉、地址栏和上下的留白。
 	window: {
 		display: "grid",
 		gridTemplateColumns: {
@@ -81,12 +77,15 @@ const styles = stylex.create({
 		},
 		gridTemplateRows: "minmax(0, 1fr)",
 		gap: space.inset,
-		height: "clamp(28rem, calc(100svh - 6.5rem), 56rem)",
+		height: {
+			default: "clamp(26rem, calc(100svh - 11rem), 52rem)",
+			[media.stacked]: "clamp(24rem, calc(100svh - 13.5rem), 52rem)",
+		},
 		padding: space.inset,
 		borderRadius: radius.panel,
 		backgroundColor: color.surface,
 	},
-	// 窄屏上收件箱还是空的：地址在上，说明在下。
+	// 窄屏上收件箱还是空的：标题行在上，说明在下。
 	windowEmpty: {
 		gridTemplateRows: {
 			default: "minmax(0, 1fr)",
@@ -114,16 +113,21 @@ const styles = stylex.create({
 	sideAway: { display: { default: "flex", [media.stacked]: "none" } },
 	paneAway: { display: { default: "grid", [media.stacked]: "none" } },
 
+	// 地址是这一页的标题，直接放在页面上。复制紧跟着它，更换和删除在另一头，不容易点错。
+	// 窄屏上地址独占一行，按钮在下面。
 	bar: {
-		display: "grid",
-		gridTemplateColumns: "minmax(0, 1fr)",
-		gap: space.md,
-		paddingBlockStart: space.md,
-		paddingBlockEnd: space.sm,
-		paddingInline: space.md,
+		display: "flex",
+		flexDirection: { default: "row", [media.stacked]: "column" },
+		alignItems: { default: "center", [media.stacked]: "stretch" },
+		gap: { default: space.lg, [media.stacked]: space.md },
+		paddingBlockStart: { default: space.lg, [media.stacked]: space.xs },
+		paddingBlockEnd: space.xs,
 	},
-	// 地址的位置。它是一个尺寸容器，里面那一行的字号按它的宽度算。
-	slot: { containerType: "inline-size", minWidth: 0 },
+	// 地址的位置。窄屏上它是一个尺寸容器，里面那一行的字号按它的宽度算；宽屏一定放得下。
+	slot: {
+		containerType: { default: "normal", [media.stacked]: "inline-size" },
+		minWidth: 0,
+	},
 	// 地址这一行。字号跟着可用宽度缩放，保证地址排成一行不折行——折行会让地址栏变高，
 	// 而占位块只有一行，刷新时下面的内容就会跳一下。
 	// 19 是量出来的：新生成的地址最宽约 18em（见 worker/src/address.ts 里对名字长度的限制）。
@@ -134,13 +138,16 @@ const styles = stylex.create({
 		minWidth: 0,
 		// 取整到像素：不取整时，空着的行和有字的行会差不到 1px，页面高度跟着差 1px。
 		minHeight: "round(up, 1.3em, 1px)",
-		fontSize: "clamp(0.8125rem, calc(100cqi / 19), 1.375rem)",
+		fontSize: {
+			default: "1.75rem",
+			[media.stacked]: "clamp(0.8125rem, calc(100cqi / 19), 1.75rem)",
+		},
 	},
 	address: {
 		minWidth: 0,
 		margin: 0,
 		fontWeight: weight.semibold,
-		letterSpacing: "-0.01em",
+		letterSpacing: "-0.02em",
 		lineHeight: 1.3,
 		// 早先生成的地址可能更长，实在放不下才折行。
 		overflowWrap: "anywhere",
@@ -152,7 +159,7 @@ const styles = stylex.create({
 		margin: 0,
 		overflow: "hidden",
 		color: color.muted,
-		fontSize: "min(0.9375rem, 1em)",
+		fontSize: "min(1.25rem, 1em)",
 		lineHeight: 1.3,
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
@@ -160,20 +167,20 @@ const styles = stylex.create({
 	actions: {
 		display: "flex",
 		alignItems: "center",
-		gap: space.xs,
+		flexGrow: 1,
+		gap: space.sm,
 		minHeight: control.md,
 	},
-	// 复制是这里最常用的动作，占满剩下的宽度。
-	copy: { flexGrow: 1, maxWidth: "20rem" },
-	ghostAddress: { width: "min(100%, 14em)", height: "0.8em" },
-	ghostCopy: { flexGrow: 1, maxWidth: "20rem", height: control.md },
+	copy: { marginInlineEnd: "auto" },
+	ghostAddress: { width: "13em", maxWidth: "100%", height: "0.8em" },
+	ghostCopy: { width: "6.5rem", height: control.md, marginInlineEnd: "auto" },
 	ghostIcon: { width: control.md, height: control.md },
 	toolbar: {
 		display: "flex",
 		alignItems: "center",
 		justifyContent: "space-between",
 		gap: space.md,
-		minHeight: control.sm,
+		minHeight: control.md,
 		paddingInlineStart: space.md,
 		paddingInlineEnd: space.xs,
 	},
@@ -396,10 +403,7 @@ export function Mailbox(props: {
 				when={windowed()}
 				fallback={
 					<>
-						<div
-							data-guest=""
-							{...stylex.attrs(base.forcedEdge, styles.welcome)}
-						>
+						<div data-guest="" {...stylex.attrs(styles.welcome)}>
 							{props.children}
 							<Button
 								ref={(node: HTMLButtonElement) => {
@@ -418,6 +422,7 @@ export function Mailbox(props: {
 									: copy.generateAddress}
 							</Button>
 							<p {...stylex.attrs(styles.hint)}>{copy.safetyHint}</p>
+							<CodePreview />
 						</div>
 						<MailboxSkeleton
 							heading={props.title}
@@ -428,6 +433,68 @@ export function Mailbox(props: {
 				}
 			>
 				<h1 {...stylex.attrs(base.visuallyHidden)}>{props.title}</h1>
+				<div {...stylex.attrs(styles.bar)}>
+					<div {...stylex.attrs(styles.slot)}>
+						<div {...stylex.attrs(styles.line)}>
+							<Show
+								when={address()}
+								fallback={
+									<p {...stylex.attrs(styles.placeholder)}>
+										{copy.loadFailedTitle}
+									</p>
+								}
+							>
+								{(current) => (
+									<p {...stylex.attrs(styles.address)}>
+										{current().slice(0, current().lastIndexOf("@"))}
+										<span {...stylex.attrs(styles.domain)}>
+											{current().slice(current().lastIndexOf("@"))}
+										</span>
+									</p>
+								)}
+							</Show>
+						</div>
+					</div>
+					<div {...stylex.attrs(styles.actions)}>
+						<Show when={address()}>
+							{(current) => (
+								<>
+									<Button
+										ref={(node: HTMLButtonElement) => {
+											copyButton = node;
+										}}
+										xstyle={styles.copy}
+										onClick={() => copyAddress(current())}
+									>
+										<Icon name={copied() ? "check" : "copy"} size={16} />
+										{copied() ? copy.copied : copy.copy}
+									</Button>
+									{/* 换地址和删地址都没法撤销：先问一句，确认了才做。 */}
+									<Button
+										variant="soft"
+										icon
+										aria-label={copy.replaceAddress}
+										title={copy.replaceAddress}
+										busy={busy()}
+										onClick={() => setConfirming("replace")}
+									>
+										<Icon name="shuffle" size={18} />
+									</Button>
+									<Button
+										variant="soft"
+										icon
+										aria-label={copy.deleteAddress}
+										title={copy.deleteAddress}
+										busy={busy()}
+										onClick={() => setConfirming("delete")}
+									>
+										<Icon name="trash" size={18} />
+									</Button>
+								</>
+							)}
+						</Show>
+					</div>
+				</div>
 				<div
 					onKeyDown={(event) => {
 						if (event.key === "Escape") setPicked(undefined);
@@ -439,68 +506,6 @@ export function Mailbox(props: {
 					)}
 				>
 					<div {...stylex.attrs(styles.side, reading() && styles.sideAway)}>
-						<div {...stylex.attrs(styles.bar)}>
-							<div {...stylex.attrs(styles.slot)}>
-								<div {...stylex.attrs(styles.line)}>
-									<Show
-										when={address()}
-										fallback={
-											<p {...stylex.attrs(styles.placeholder)}>
-												{copy.loadFailedTitle}
-											</p>
-										}
-									>
-										{(current) => (
-											<p {...stylex.attrs(styles.address)}>
-												{current().slice(0, current().lastIndexOf("@"))}
-												<span {...stylex.attrs(styles.domain)}>
-													{current().slice(current().lastIndexOf("@"))}
-												</span>
-											</p>
-										)}
-									</Show>
-								</div>
-							</div>
-							<div {...stylex.attrs(styles.actions)}>
-								<Show when={address()}>
-									{(current) => (
-										<>
-											<Button
-												ref={(node: HTMLButtonElement) => {
-													copyButton = node;
-												}}
-												xstyle={styles.copy}
-												onClick={() => copyAddress(current())}
-											>
-												<Icon name={copied() ? "check" : "copy"} size={16} />
-												{copied() ? copy.copied : copy.copy}
-											</Button>
-											{/* 换地址和删地址都没法撤销：先问一句，确认了才做。 */}
-											<Button
-												variant="quiet"
-												icon
-												aria-label={copy.replaceAddress}
-												title={copy.replaceAddress}
-												busy={busy()}
-												onClick={() => setConfirming("replace")}
-											>
-												<Icon name="shuffle" size={18} />
-											</Button>
-											<Button
-												variant="quiet"
-												icon
-												aria-label={copy.deleteAddress}
-												title={copy.deleteAddress}
-												busy={busy()}
-												onClick={() => setConfirming("delete")}
-											>
-												<Icon name="trash" size={18} />
-											</Button>
-										</>
-									)}
-								</Show>
-							</div>
-						</div>
 						<div {...stylex.attrs(styles.toolbar)}>
 							<div {...stylex.attrs(styles.heading)}>
 								<h2 {...stylex.attrs(styles.title)}>{copy.inboxTitle}</h2>
@@ -649,20 +654,20 @@ function MailboxSkeleton(props: {
 			<div role="heading" aria-level="1" {...stylex.attrs(base.visuallyHidden)}>
 				{props.heading}
 			</div>
+			<div {...stylex.attrs(styles.bar)}>
+				<div {...stylex.attrs(styles.slot)}>
+					<div {...stylex.attrs(styles.line)}>
+						<Skeleton xstyle={styles.ghostAddress} />
+					</div>
+				</div>
+				<div {...stylex.attrs(styles.actions)}>
+					<Skeleton shape="round" xstyle={styles.ghostCopy} />
+					<Skeleton shape="round" xstyle={styles.ghostIcon} />
+					<Skeleton shape="round" xstyle={styles.ghostIcon} />
+				</div>
+			</div>
 			<div {...stylex.attrs(base.forcedEdge, styles.window)}>
 				<div {...stylex.attrs(styles.side)}>
-					<div {...stylex.attrs(styles.bar)}>
-						<div {...stylex.attrs(styles.slot)}>
-							<div {...stylex.attrs(styles.line)}>
-								<Skeleton xstyle={styles.ghostAddress} />
-							</div>
-						</div>
-						<div {...stylex.attrs(styles.actions)}>
-							<Skeleton shape="round" xstyle={styles.ghostCopy} />
-							<Skeleton shape="round" xstyle={styles.ghostIcon} />
-							<Skeleton shape="round" xstyle={styles.ghostIcon} />
-						</div>
-					</div>
 					<div {...stylex.attrs(styles.toolbar)}>
 						<span {...stylex.attrs(styles.title)}>{props.title}</span>
 					</div>

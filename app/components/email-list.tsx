@@ -47,8 +47,8 @@ const styles = stylex.create({
 		transitionDuration: motion.quick,
 		transitionProperty: "background-color",
 	},
-	// 正在看的那一封。
-	current: { backgroundColor: color.active },
+	// 正在看的那一封：和右边打开的邮件同一种底色，看得出是一对。
+	current: { backgroundColor: color.bg },
 	body: { display: "grid", gap: space.xxs, minWidth: 0 },
 	top: {
 		display: "flex",
@@ -144,6 +144,7 @@ export function EmailList(props: {
 							{...stylex.attrs(
 								styles.email,
 								email().id === props.current && styles.current,
+								email().id === props.current && base.forcedEdge,
 								base.focusRingInset,
 							)}
 						>

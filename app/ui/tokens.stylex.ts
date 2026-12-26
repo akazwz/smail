@@ -110,10 +110,12 @@ export const text = stylex.defineVars({
 	md: "0.9375rem",
 	lg: "1.0625rem",
 	xl: "1.25rem",
+	// 首页各节的标题。
+	heading: "clamp(1.375rem, 1.1rem + 1vw, 1.75rem)",
 	// 页面主标题，随视口缩放。
 	display: "clamp(1.875rem, 1.4rem + 2vw, 2.5rem)",
 	// 首页那一句大标题。
-	hero: "clamp(2.125rem, 1.2rem + 4vw, 3.75rem)",
+	hero: "clamp(2.25rem, 1rem + 5vw, 4.5rem)",
 });
 
 export const font = stylex.defineVars({

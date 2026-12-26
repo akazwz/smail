@@ -14,6 +14,7 @@ import {
 	SITE_SHORT_NAME,
 } from "#/seo.config.ts";
 import { Badge } from "#/ui/Badge.tsx";
+import { base } from "#/ui/base.ts";
 import { Icon, type IconName } from "#/ui/Icon.tsx";
 import { LinkList } from "#/ui/LinkList.tsx";
 import {
@@ -31,7 +32,7 @@ import { useLocale } from "#/utils/locale.ts";
 const styles = stylex.create({
 	title: {
 		margin: 0,
-		maxWidth: "50rem",
+		maxWidth: "56rem",
 		fontSize: text.hero,
 		fontWeight: weight.semibold,
 		letterSpacing: "-0.035em",
@@ -51,8 +52,6 @@ const styles = stylex.create({
 		wordBreak: "keep-all",
 		overflowWrap: "anywhere",
 	},
-	// 徽标在 surface 的面板上，用页面的底色才看得见。
-	badge: { backgroundColor: color.bg },
 	note: {
 		margin: 0,
 		maxWidth: "44rem",
@@ -64,15 +63,19 @@ const styles = stylex.create({
 	// 宽屏四个一排，再窄两个一排，手机上一个一行。
 	points: {
 		display: "grid",
-		gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))",
-		columnGap: space.xl,
-		rowGap: space.xl,
+		gridTemplateColumns: {
+			default: "repeat(4, minmax(0, 1fr))",
+			[media.stacked]: "repeat(2, minmax(0, 1fr))",
+			[media.narrow]: "minmax(0, 1fr)",
+		},
+		gap: space.sm,
 		margin: 0,
 		marginBlockStart: space.lg,
 		padding: 0,
 		lineHeight: 1.55,
 		listStyleType: "none",
 	},
+	// 图标在上、文字在下，四张卡片一样高。手机上图标和文字排成一行。
 	point: {
 		display: "grid",
 		gridTemplateColumns: {
@@ -81,7 +84,11 @@ const styles = stylex.create({
 		},
 		alignContent: "start",
 		alignItems: { default: "start", [media.narrow]: "center" },
-		gap: space.md,
+		gap: { default: space.xl, [media.narrow]: space.md },
+		padding: { default: "1.25rem", [media.narrow]: space.lg },
+		borderRadius: radius.panel,
+		backgroundColor: color.surface,
+		fontWeight: weight.medium,
 	},
 	pointMark: {
 		display: "grid",
@@ -89,7 +96,7 @@ const styles = stylex.create({
 		width: "2.5rem",
 		height: "2.5rem",
 		borderRadius: radius.full,
-		backgroundColor: color.surface,
+		backgroundColor: color.bg,
 	},
 });
 
@@ -161,7 +168,7 @@ export default function Home() {
 			<JsonLd data={getHomeJsonLd(locale(), copy.jsonLdDescription)} />
 
 			<Mailbox inbox={mailbox} title={copy.heroTitle}>
-				<Badge xstyle={styles.badge}>{copy.badge}</Badge>
+				<Badge>{copy.badge}</Badge>
 				<h1 {...stylex.attrs(styles.title)}>{copy.heroTitle}</h1>
 				<p {...stylex.attrs(styles.lead)}>{copy.heroDescription}</p>
 			</Mailbox>
@@ -171,7 +178,7 @@ export default function Home() {
 				<ul {...stylex.attrs(styles.points)}>
 					<For each={copy.narrative.points}>
 						{(point, index) => (
-							<li {...stylex.attrs(styles.point)}>
+							<li {...stylex.attrs(base.forcedEdge, styles.point)}>
 								<span {...stylex.attrs(styles.pointMark)}>
 									<Icon name={POINT_ICONS[index()] ?? "check"} size={18} />
 								</span>
@@ -184,7 +191,7 @@ export default function Home() {
 
 			<Section title={guides.title}>
 				<LinkList
-					tiles
+					wide
 					items={guides.items.map((item) => ({
 						href: toLocalePath(item.path, locale()),
 						label: item.label,

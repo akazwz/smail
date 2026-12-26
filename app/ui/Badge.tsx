@@ -19,11 +19,6 @@ const styles = stylex.create({
 });
 
 // 一枚胶囊形的小标签：一句简短的状态或属性。
-export function Badge(props: {
-	children: JSX.Element;
-	xstyle?: stylex.StyleXStyles;
-}) {
-	return (
-		<span {...stylex.attrs(styles.badge, props.xstyle)}>{props.children}</span>
-	);
+export function Badge(props: { children: JSX.Element }) {
+	return <span {...stylex.attrs(styles.badge)}>{props.children}</span>;
 }

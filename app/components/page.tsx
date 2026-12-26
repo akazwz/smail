@@ -82,7 +82,7 @@ const styles = stylex.create({
 	},
 	sectionTitle: {
 		margin: 0,
-		fontSize: text.xl,
+		fontSize: text.heading,
 		fontWeight: weight.semibold,
 		letterSpacing: "-0.02em",
 		lineHeight: 1.25,
