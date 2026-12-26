@@ -78,7 +78,7 @@ const styles = stylex.create({
 		gridTemplateRows: "minmax(0, 1fr)",
 		gap: space.inset,
 		height: {
-			default: "clamp(26rem, calc(100svh - 11rem), 52rem)",
+			default: "clamp(26rem, calc(100svh - 10.5rem), 52rem)",
 			[media.stacked]: "clamp(24rem, calc(100svh - 13.5rem), 52rem)",
 		},
 		padding: space.inset,
@@ -139,15 +139,15 @@ const styles = stylex.create({
 		// 取整到像素：不取整时，空着的行和有字的行会差不到 1px，页面高度跟着差 1px。
 		minHeight: "round(up, 1.3em, 1px)",
 		fontSize: {
-			default: "1.75rem",
-			[media.stacked]: "clamp(0.8125rem, calc(100cqi / 19), 1.75rem)",
+			default: text.xl,
+			[media.stacked]: "clamp(0.8125rem, calc(100cqi / 19), 1.25rem)",
 		},
 	},
 	address: {
 		minWidth: 0,
 		margin: 0,
 		fontWeight: weight.semibold,
-		letterSpacing: "-0.02em",
+		letterSpacing: "-0.01em",
 		lineHeight: 1.3,
 		// 早先生成的地址可能更长，实在放不下才折行。
 		overflowWrap: "anywhere",
@@ -159,7 +159,7 @@ const styles = stylex.create({
 		margin: 0,
 		overflow: "hidden",
 		color: color.muted,
-		fontSize: "min(1.25rem, 1em)",
+		fontSize: "min(0.9375rem, 1em)",
 		lineHeight: 1.3,
 		textOverflow: "ellipsis",
 		whiteSpace: "nowrap",
@@ -168,13 +168,13 @@ const styles = stylex.create({
 		display: "flex",
 		alignItems: "center",
 		flexGrow: 1,
-		gap: space.sm,
-		minHeight: control.md,
+		gap: space.xs,
+		minHeight: control.sm,
 	},
 	copy: { marginInlineEnd: "auto" },
 	ghostAddress: { width: "13em", maxWidth: "100%", height: "0.8em" },
-	ghostCopy: { width: "6.5rem", height: control.md, marginInlineEnd: "auto" },
-	ghostIcon: { width: control.md, height: control.md },
+	ghostCopy: { width: "5.25rem", height: control.sm, marginInlineEnd: "auto" },
+	ghostIcon: { width: control.sm, height: control.sm },
 	toolbar: {
 		display: "flex",
 		alignItems: "center",
@@ -463,32 +463,35 @@ export function Mailbox(props: {
 										ref={(node: HTMLButtonElement) => {
 											copyButton = node;
 										}}
+										size="sm"
 										xstyle={styles.copy}
 										onClick={() => copyAddress(current())}
 									>
-										<Icon name={copied() ? "check" : "copy"} size={16} />
+										<Icon name={copied() ? "check" : "copy"} size={14} />
 										{copied() ? copy.copied : copy.copy}
 									</Button>
 									{/* 换地址和删地址都没法撤销：先问一句，确认了才做。 */}
 									<Button
 										variant="soft"
+										size="sm"
 										icon
 										aria-label={copy.replaceAddress}
 										title={copy.replaceAddress}
 										busy={busy()}
 										onClick={() => setConfirming("replace")}
 									>
-										<Icon name="shuffle" size={18} />
+										<Icon name="shuffle" size={16} />
 									</Button>
 									<Button
 										variant="soft"
+										size="sm"
 										icon
 										aria-label={copy.deleteAddress}
 										title={copy.deleteAddress}
 										busy={busy()}
 										onClick={() => setConfirming("delete")}
 									>
-										<Icon name="trash" size={18} />
+										<Icon name="trash" size={16} />
 									</Button>
 								</>
 							)}
